@@ -6,3 +6,6 @@ coverage/
 *.log
 .env*
 !.env.example
+tsconfig.tsbuildinfo
+prisma/dev.db
+prisma/dev.db-journal

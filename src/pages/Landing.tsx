@@ -1,77 +1,108 @@
-import React, { useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useAppStore } from '../store';
-import { Scale, ArrowRight, ShieldCheck, Cpu } from 'lucide-react';
-import { motion } from 'motion/react';
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { motion } from "motion/react";
+import {
+  ArrowRight,
+  Cpu,
+  FileSearch,
+  Scale,
+  ShieldCheck,
+  Sparkles,
+  Workflow,
+  BookMarked,
+} from "lucide-react";
+import { api } from "../api/client";
+import { useAppStore } from "../store";
+import { BrandLockup } from "../components/Brand";
 
 export default function LandingPage() {
   const navigate = useNavigate();
-  const { setActiveCase } = useAppStore();
+  const { setActiveCase, pushToast, status } = useAppStore();
+  const [demoLoading, setDemoLoading] = useState(false);
 
   useEffect(() => {
     setActiveCase(null);
   }, [setActiveCase]);
 
   const handleDemo = async () => {
+    setDemoLoading(true);
     try {
-      const res = await fetch("/api/seed", { method: "POST" });
-      const data = await res.json();
-      if (data.caseId) {
-        navigate(`/case/${data.caseId}`);
-      }
-    } catch (err) {
-      console.error(err);
+      const data = await api.seedDemo();
+      pushToast({ tone: "success", title: "Caso demo carregado", message: "Abrindo workspace…" });
+      navigate(`/case/${data.caseId}/overview`);
+    } catch (err: any) {
+      pushToast({
+        tone: "error",
+        title: "Não foi possível carregar o caso demo",
+        message: err?.message ?? "Tente novamente.",
+      });
+    } finally {
+      setDemoLoading(false);
     }
   };
 
   return (
-    <div className="flex flex-col items-center justify-center h-full p-8 relative">
-      <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-emerald-500/5 blur-[100px] rounded-full pointer-events-none"></div>
-      <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-blue-500/5 blur-[100px] rounded-full pointer-events-none"></div>
+    <div className="relative flex flex-col items-center justify-center min-h-full px-6 py-16 bg-gradient-to-b from-slate-50 via-white to-slate-100 overflow-hidden">
+      <div className="absolute inset-0 pointer-events-none">
+        <div className="absolute -top-40 right-[-10%] w-[640px] h-[640px] bg-[#0b1220]/5 blur-3xl rounded-full" />
+        <div className="absolute -bottom-40 left-[-10%] w-[520px] h-[520px] bg-[#a78244]/10 blur-3xl rounded-full" />
+      </div>
 
-      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="max-w-4xl w-full text-center space-y-8 z-10">
-        <div className="inline-flex items-center justify-center p-4 bg-white border border-slate-200 shadow-xl shadow-slate-200/50 rounded-2xl mb-4">
-          <Scale size={48} className="text-slate-900" />
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5 }}
+        className="relative z-10 max-w-5xl w-full text-center space-y-10"
+      >
+        <div className="flex justify-center">
+          <BrandLockup size={60} />
         </div>
-        
-        <h1 className="text-6xl font-serif font-black text-slate-900 tracking-tight leading-tight">
-          Ação do Justo.<br/>
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 to-blue-600">Lastro Probatório em Segundos.</span>
-        </h1>
-        
-        <p className="text-lg text-slate-500 max-w-2xl mx-auto leading-relaxed">
-          Plataforma de auditoria e apoio decisório. O Actus Rect não sugere por similaridade. Ele lê, extrai, e ancora a prova na página exata do processo.
+
+        <div className="space-y-6">
+          <span className="ar-badge bg-[#0b1220] text-slate-100 border-white/10 shadow-sm">
+            <Sparkles size={12} /> Apoio decisório institucional
+          </span>
+          <h1 className="text-5xl md:text-6xl font-serif font-black text-slate-900 leading-[1.05] tracking-tight">
+            O rito correto, comprovado documento por documento.
+          </h1>
+          <p className="text-lg md:text-xl text-slate-500 max-w-2xl mx-auto leading-relaxed">
+            O Actus Rect audita o acervo, separa fato provado de alegação, estrutura a matriz decisória e entrega minuta pronta para revisão. Sem similaridade, sem alucinação, sem atalhos.
+          </p>
+        </div>
+
+        <div className="flex flex-col sm:flex-row justify-center items-center gap-3">
+          <button type="button" onClick={() => navigate("/case/new")} className="ar-btn-primary">
+            <FileSearch size={16} /> Iniciar novo processo <ArrowRight size={16} />
+          </button>
+          <button type="button" onClick={handleDemo} disabled={demoLoading} className="ar-btn-secondary">
+            <Cpu size={16} className={demoLoading ? "animate-spin" : ""} /> {demoLoading ? "Carregando demo…" : "Abrir caso demo"}
+          </button>
+          <button type="button" onClick={() => navigate("/dashboard")} className="ar-btn-ghost">
+            <BookMarked size={14} /> Ir para o painel
+          </button>
+        </div>
+
+        <p className="text-xs text-slate-400 uppercase tracking-[0.2em]">
+          {status?.aiEnabled
+            ? `Motor Gemini ${status.model} ativo`
+            : "Motor Gemini em contingência — configure GEMINI_API_KEY em .env"}
         </p>
 
-        <div className="flex justify-center items-center gap-4 pt-8">
-          <button onClick={() => navigate('/case/new')} className="flex items-center gap-2 px-8 py-4 bg-slate-900 text-white rounded-xl font-bold hover:bg-slate-800 transition-all shadow-xl shadow-slate-900/20 hover:-translate-y-0.5">
-            Novo Caso
-            <ArrowRight size={18} />
-          </button>
-          
-          <button onClick={handleDemo} className="flex items-center gap-2 px-8 py-4 bg-white text-slate-700 border border-slate-200 rounded-xl font-bold hover:bg-slate-50 transition-all shadow-sm hover:-translate-y-0.5">
-            <Cpu size={18} />
-            Abrir Caso Demo
-          </button>
-        </div>
-
-        <div className="grid grid-cols-3 gap-6 pt-16">
-          <FeatureCard icon={<ShieldCheck />} title="Truth Checker" text="Cross-validation entre a alegação da IA e o documento PDF original." />
-          <FeatureCard icon={<Cpu />} title="RAG Cirúrgico" text="Busca híbrida otimizada para identificar contratos e comprovantes." />
-          <FeatureCard icon={<Scale />} title="DNA Redacional" text="Few-shot learning com 500 sentenças validadas." />
+        <div className="grid md:grid-cols-3 gap-4 pt-8">
+          <FeatureCard icon={<ShieldCheck size={18} />} title="Truth Checker" text="Toda afirmação factual é ancorada ao documento de origem. Sem lastro, o sistema recusa." />
+          <FeatureCard icon={<Workflow size={18} />} title="Pipeline em 5 fases" text="Auditoria, matriz, redação, blindagem e publicação — com checkpoint humano entre cada etapa." />
+          <FeatureCard icon={<Scale size={18} />} title="DNA institucional" text="Minuta redigida em linguagem forense brasileira, pronta para revisão do gabinete." />
         </div>
       </motion.div>
     </div>
   );
 }
 
-function FeatureCard({ icon, title, text }: any) {
+function FeatureCard({ icon, title, text }: { icon: React.ReactNode; title: string; text: string }) {
   return (
-    <div className="p-6 bg-white border border-slate-200 rounded-2xl text-left shadow-sm hover:shadow-md transition-shadow">
-      <div className="w-10 h-10 bg-slate-100 rounded-lg flex items-center justify-center text-slate-700 mb-4">
-        {icon}
-      </div>
-      <h3 className="font-bold text-slate-900 mb-2">{title}</h3>
+    <div className="ar-surface text-left p-6 space-y-3 bg-white/95 backdrop-blur">
+      <div className="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center">{icon}</div>
+      <h3 className="font-bold text-slate-900 text-base">{title}</h3>
       <p className="text-sm text-slate-500 leading-relaxed">{text}</p>
     </div>
   );
