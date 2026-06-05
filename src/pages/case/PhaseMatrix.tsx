@@ -1,6 +1,6 @@
 import { useNavigate, useParams } from "react-router-dom";
 import { motion } from "motion/react";
-import { ArrowRight, CheckCircle2, Grid3x3, PlayCircle, RefreshCcw } from "lucide-react";
+import { ArrowRight, CheckCircle2, Cpu, Grid3x3, PlayCircle, RefreshCcw } from "lucide-react";
 import { PhaseHeader } from "../../components/PhaseHeader";
 import { FallbackBanner } from "../../components/FallbackBanner";
 import { EmptyState } from "../../components/EmptyState";
@@ -102,9 +102,12 @@ export default function PhaseMatrixPage() {
             <p className="font-serif italic text-lg leading-relaxed mt-3 text-[#f7f4ee]">"{data.tech?.dispositivo}"</p>
           </div>
 
-          <div className="ar-surface p-5 border-l-4 border-sky-400">
-            <p className="ar-kicker">Recomendação</p>
-            <p className="text-sm text-slate-700 mt-1 leading-relaxed">{data.exec?.recommendation}</p>
+          <div className="bg-blue-50/50 rounded-2xl border border-blue-100 p-5 flex items-start gap-4">
+            <Cpu size={20} className="text-blue-500 mt-0.5 flex-shrink-0" />
+            <div>
+              <h5 className="text-xs font-bold text-blue-800 uppercase tracking-widest mb-1">Recomendação IA</h5>
+              <p className="text-sm text-blue-900/80 leading-relaxed">{data.exec?.recommendation}</p>
+            </div>
           </div>
         </motion.div>
       )}

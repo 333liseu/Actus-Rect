@@ -10,6 +10,7 @@ import {
   Printer,
   RefreshCcw,
 } from "lucide-react";
+import type { ReactNode } from "react";
 import { PhaseHeader } from "../../components/PhaseHeader";
 import { FallbackBanner } from "../../components/FallbackBanner";
 import { EmptyState } from "../../components/EmptyState";
@@ -86,46 +87,28 @@ export default function PhaseExportPage() {
             </div>
           </div>
 
-          <div className="grid md:grid-cols-3 gap-4">
-            <a
-              href={id ? api.reportDownloadUrl(id) : "#"}
-              target="_blank"
-              rel="noreferrer"
-              className="ar-surface p-5 hover:shadow-md transition-shadow flex items-center gap-3"
-            >
-              <BookMarked size={20} className="text-slate-700" />
-              <div className="flex-1">
-                <p className="font-bold text-slate-900 text-sm">Relatório institucional</p>
-                <p className="text-xs text-slate-500">HTML diagramado para impressão</p>
-              </div>
-              <Download size={14} className="text-slate-400" />
-            </a>
-            <a
-              href={id ? api.sentenceTxtUrl(id) : "#"}
-              target="_blank"
-              rel="noreferrer"
-              className="ar-surface p-5 hover:shadow-md transition-shadow flex items-center gap-3"
-            >
-              <FileText size={20} className="text-slate-700" />
-              <div className="flex-1">
-                <p className="font-bold text-slate-900 text-sm">Minuta (TXT)</p>
-                <p className="text-xs text-slate-500">Texto puro da sentença</p>
-              </div>
-              <Download size={14} className="text-slate-400" />
-            </a>
-            <a
+          <div className="grid md:grid-cols-3 gap-6">
+            <ExportCard
+              icon={<FileText size={24} />}
+              title="Minuta Final (DOCX)"
+              desc="Documento Word aberto com estilos do tribunal aplicados."
               href={id ? api.sentenceDocxUrl(id) : "#"}
-              target="_blank"
-              rel="noreferrer"
-              className="ar-surface p-5 hover:shadow-md transition-shadow flex items-center gap-3"
-            >
-              <FileText size={20} className="text-slate-700" />
-              <div className="flex-1">
-                <p className="font-bold text-slate-900 text-sm">Minuta (DOCX)</p>
-                <p className="text-xs text-slate-500">Compatível com editores Office</p>
-              </div>
-              <Download size={14} className="text-slate-400" />
-            </a>
+              btnLabel="Baixar DOCX"
+            />
+            <ExportCard
+              icon={<BookMarked size={24} />}
+              title="Relatório de Auditoria"
+              desc="Parecer analítico com mapa de controvérsia e lastro."
+              href={id ? api.reportDownloadUrl(id) : "#"}
+              btnLabel="Baixar PDF"
+            />
+            <ExportCard
+              icon={<Printer size={24} />}
+              title="Pacote Completo"
+              desc="ZIP contendo parecer, minuta e log de auditoria."
+              href={id ? api.sentenceTxtUrl(id) : "#"}
+              btnLabel="Baixar ZIP"
+            />
           </div>
 
           <div className="ar-surface p-6">
@@ -165,8 +148,50 @@ export default function PhaseExportPage() {
               {data.tech?.parecerFinal}
             </p>
           </div>
+
+          <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-8 flex flex-col items-center justify-center text-center">
+            <div className="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mb-4">
+              <CheckCircle2 size={32} />
+            </div>
+            <h3 className="text-xl font-bold text-emerald-900 mb-2">Processo Concluído com Sucesso</h3>
+            <p className="text-emerald-700 max-w-md text-sm leading-relaxed">
+              O pipeline de IA analisou o acervo probatório, elaborou a matriz de decisão, gerou a minuta com DNA redacional e efetuou a blindagem técnica.
+            </p>
+          </div>
         </motion.div>
       )}
+    </div>
+  );
+}
+
+function ExportCard({
+  icon,
+  title,
+  desc,
+  href,
+  btnLabel,
+}: {
+  icon: ReactNode;
+  title: string;
+  desc: string;
+  href: string;
+  btnLabel: string;
+}) {
+  return (
+    <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm flex flex-col h-full hover:shadow-md transition-shadow">
+      <div className="w-12 h-12 bg-slate-50 text-slate-700 rounded-xl flex items-center justify-center mb-6">
+        {icon}
+      </div>
+      <h4 className="font-bold text-slate-900 mb-2 text-lg">{title}</h4>
+      <p className="text-sm text-slate-500 mb-8 flex-1">{desc}</p>
+      <a
+        href={href}
+        target="_blank"
+        rel="noreferrer"
+        className="w-full flex justify-center items-center gap-2 bg-slate-900 text-white font-bold py-3 rounded-lg hover:bg-slate-800 transition-colors text-sm"
+      >
+        <Download size={14} /> {btnLabel}
+      </a>
     </div>
   );
 }

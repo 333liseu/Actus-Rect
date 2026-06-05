@@ -121,13 +121,19 @@ export default function PhaseDraftPage() {
             animate={{ opacity: 1, y: 0 }}
             className={`w-full ${focus ? "max-w-3xl" : "max-w-4xl"} ar-paper rounded-2xl overflow-hidden`}
           >
-            <div className="ar-no-print bg-white/60 backdrop-blur border-b border-[#a78244]/20 px-6 py-3 flex items-center justify-between">
+            <div className="ar-no-print bg-slate-100/70 border-b border-slate-200 px-4 py-2.5 flex items-center gap-2">
+              <span className="w-3 h-3 rounded-full bg-red-400" />
+              <span className="w-3 h-3 rounded-full bg-amber-400" />
+              <span className="w-3 h-3 rounded-full bg-emerald-400" />
+              <span className="flex-1" />
               <span className="text-[10px] uppercase tracking-[0.2em] text-[#7f5f2a] font-bold">
                 Minuta institucional — sujeita à revisão humana
               </span>
-              {data.usedFallback && (
-                <span className="ar-badge bg-amber-100 text-amber-800 border-amber-200">Contingência</span>
-              )}
+              <span className="flex-1 flex justify-end">
+                {data.usedFallback && (
+                  <span className="ar-badge bg-amber-100 text-amber-800 border-amber-200">Contingência</span>
+                )}
+              </span>
             </div>
             <div className="p-10 md:p-14">
               {data.usedFallback && (

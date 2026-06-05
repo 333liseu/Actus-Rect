@@ -2,6 +2,8 @@ import { useEffect } from "react";
 import { Routes, Route, Outlet, useLocation, useNavigate, useParams } from "react-router-dom";
 import {
   Download,
+  FileText,
+  FolderOpen,
   LayoutDashboard,
   MessageSquare,
   Settings as SettingsIcon,
@@ -31,6 +33,10 @@ import CopilotChatPage from "./pages/case/CopilotChat";
 import InteractiveReportPage from "./pages/case/InteractiveReport";
 import ComparisonPage from "./pages/case/Comparison";
 import SettingsPage from "./pages/Settings";
+import TriagePage from "./pages/case/Triage";
+import ReadingPage from "./pages/case/Reading";
+import ConsolidationPage from "./pages/case/Consolidation";
+import FactsMapPage from "./pages/case/FactsMap";
 
 import { PHASES, phasePath, toneClasses } from "./lib/domain/phases";
 
@@ -96,7 +102,11 @@ function Sidebar() {
   if (!caseId) return null;
 
   const sections = [
-    { icon: <ScanLine size={16} />, label: "Visão geral", path: `/case/${caseId}/overview`, match: (p: string) => p.endsWith("/overview") },
+    { icon: <ScanLine size={16} />, label: "Visão geral", path: `/case/${caseId}/overview`, match: (p: string) => p.endsWith("/overview"), dotColor: "bg-slate-500" },
+    { icon: <FolderOpen size={16} />, label: "Triagem dos Autos", path: `/case/${caseId}/triage`, match: (p: string) => p.endsWith("/triage"), dotColor: "bg-slate-500" },
+    { icon: <FileText size={16} />, label: "Leitura Guiada", path: `/case/${caseId}/reading`, match: (p: string) => p.endsWith("/reading"), dotColor: "bg-emerald-500" },
+    { icon: <LayoutDashboard size={16} />, label: "Consolidação do Caso", path: `/case/${caseId}/consolidation`, match: (p: string) => p.endsWith("/consolidation"), dotColor: "bg-emerald-500" },
+    { icon: <ShieldCheck size={16} />, label: "Mapa de Fatos e Provas", path: `/case/${caseId}/factsmap`, match: (p: string) => p.endsWith("/factsmap"), dotColor: "bg-blue-500" },
     ...PHASES.map((ph) => ({
       icon:
         ph.number === 1 ? <ShieldCheck size={16} /> :
@@ -109,11 +119,12 @@ function Sidebar() {
       match: (p: string) => p === phasePath(caseId, ph.number),
       tone: ph.tone,
       phase: ph.number,
+      dotColor: undefined as string | undefined,
     })),
-    { icon: <MessageSquare size={16} />, label: "Copiloto", path: `/case/${caseId}/chat`, match: (p: string) => p.endsWith("/chat") },
-    { icon: <GitCompareArrows size={16} />, label: "Comparação", path: `/case/${caseId}/comparison`, match: (p: string) => p.endsWith("/comparison") },
-    { icon: <BookMarked size={16} />, label: "Relatório", path: `/case/${caseId}/report`, match: (p: string) => p.endsWith("/report") },
-    { icon: <Download size={16} />, label: "Exportação", path: `/case/${caseId}/export`, match: (p: string) => p.endsWith("/export") },
+    { icon: <MessageSquare size={16} />, label: "Copiloto", path: `/case/${caseId}/chat`, match: (p: string) => p.endsWith("/chat"), dotColor: "bg-slate-500" },
+    { icon: <GitCompareArrows size={16} />, label: "Comparação", path: `/case/${caseId}/comparison`, match: (p: string) => p.endsWith("/comparison"), dotColor: "bg-slate-500" },
+    { icon: <BookMarked size={16} />, label: "Relatório", path: `/case/${caseId}/report`, match: (p: string) => p.endsWith("/report"), dotColor: "bg-slate-500" },
+    { icon: <Download size={16} />, label: "Exportação", path: `/case/${caseId}/export`, match: (p: string) => p.endsWith("/export"), dotColor: "bg-slate-500" },
   ];
 
   return (
@@ -132,7 +143,8 @@ function Sidebar() {
         {sections.map((item) => {
           const isActive = item.match(location.pathname);
           const reached = !("phase" in item) || (activeCase && activeCase.currentPhase >= (item as any).phase);
-          const tone = (item as any).tone ? toneClasses((item as any).tone).dot : "";
+          const toneDot = (item as any).tone ? toneClasses((item as any).tone).dot : "";
+          const dotCls = (item as any).dotColor ?? (toneDot || "bg-slate-500");
           return (
             <button
               type="button"
@@ -144,7 +156,7 @@ function Sidebar() {
                   : "text-slate-300 hover:text-white hover:bg-white/5"
               } ${!reached ? "opacity-60" : ""}`}
             >
-              {tone ? <span className={`w-1.5 h-1.5 rounded-full ${tone}`} /> : <span className="w-1.5 h-1.5 rounded-full bg-slate-500" />}
+              <span className={`w-1.5 h-1.5 rounded-full ${dotCls}`} />
               <span className="flex-1 truncate">{item.label}</span>
               <span className="text-slate-500">{item.icon}</span>
             </button>
@@ -219,6 +231,10 @@ export default function App() {
       <Route path="case/:id" element={<CaseLayout />}>
         <Route index element={<PhaseAuditorPage />} />
         <Route path="overview" element={<WorkspacePage />} />
+        <Route path="triage" element={<TriagePage />} />
+        <Route path="reading" element={<ReadingPage />} />
+        <Route path="consolidation" element={<ConsolidationPage />} />
+        <Route path="factsmap" element={<FactsMapPage />} />
         <Route path="matrix" element={<PhaseMatrixPage />} />
         <Route path="draft" element={<PhaseDraftPage />} />
         <Route path="shield" element={<PhaseShieldPage />} />

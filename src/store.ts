@@ -8,16 +8,38 @@ interface Toast {
   message?: string;
 }
 
+export interface Piece {
+  id: string;
+  tipo: string;
+  kind: string;
+  parte: string;
+  pages: string;
+  pageStart: number;
+  pageEnd: number;
+  totalPages: number;
+  confianca: number;
+  status: string;
+  icon: string;
+  color: string;
+  date: string;
+  relevant: boolean;
+  readStatus: string;
+}
+
 interface AppState {
   cases: CaseRecord[];
   activeCase: CaseRecord | null;
   status: SystemStatus | null;
   loadingCases: boolean;
   toasts: Toast[];
+  pieces: Piece[];
+  activePieceId: string | null;
 
   setCases: (cases: CaseRecord[]) => void;
   setActiveCase: (c: CaseRecord | null) => void;
   setStatus: (s: SystemStatus) => void;
+  setPieces: (pieces: Piece[]) => void;
+  setActivePieceId: (id: string | null) => void;
 
   refreshCases: () => Promise<void>;
   refreshStatus: () => Promise<void>;
@@ -33,10 +55,14 @@ export const useAppStore = create<AppState>((set, get) => ({
   status: null,
   loadingCases: false,
   toasts: [],
+  pieces: [],
+  activePieceId: null,
 
   setCases: (cases) => set({ cases }),
   setActiveCase: (activeCase) => set({ activeCase }),
   setStatus: (status) => set({ status }),
+  setPieces: (pieces) => set({ pieces }),
+  setActivePieceId: (activePieceId) => set({ activePieceId }),
 
   refreshCases: async () => {
     set({ loadingCases: true });
