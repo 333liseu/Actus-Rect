@@ -1,95 +1,292 @@
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import * as z from 'zod';
-import { Upload, ArrowRight, Loader2 } from 'lucide-react';
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import * as z from "zod";
+import { ArrowRight, FilePlus2, Trash2, Upload, Zap, UserRound } from "lucide-react";
+import { api } from "../api/client";
+import { useAppStore } from "../store";
+import { Spinner } from "../components/Spinner";
 
 const schema = z.object({
-  processNumber: z.string().min(1, "Campo obrigatório"),
-  court: z.string().min(1, "Campo obrigatório"),
-  district: z.string().min(1, "Campo obrigatório"),
-  caseClass: z.string().default("Ação Declaratória"),
-  plaintiff: z.string().min(1, "Campo obrigatório"),
-  defendant: z.string().min(1, "Campo obrigatório")
+  processNumber: z.string().min(1, "Informe o número do processo"),
+  court: z.string().min(1, "Informe a vara"),
+  district: z.string().min(1, "Informe a comarca"),
+  caseClass: z.string().min(1, "Informe a classe processual"),
+  plaintiff: z.string().min(1, "Informe a parte autora"),
+  defendant: z.string().min(1, "Informe a parte ré"),
+  caseValue: z.string().optional(),
+  summary: z.string().optional(),
+  mode: z.enum(["automatic", "copilot"]).default("copilot"),
 });
 
 type FormValues = z.infer<typeof schema>;
 
+interface PendingFile {
+  name: string;
+  type: string;
+  size: number;
+  mimeType: string;
+}
+
 export default function NewCasePage() {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
-  const { register, handleSubmit, formState: { errors } } = useForm<FormValues>({
+  const [files, setFiles] = useState<PendingFile[]>([]);
+  const { pushToast } = useAppStore();
+  const {
+    register,
+    handleSubmit,
+    watch,
+    setValue,
+    formState: { errors },
+  } = useForm<FormValues>({
     resolver: zodResolver(schema),
-    defaultValues: { caseClass: "Ação Declaratória" }
+    defaultValues: {
+      caseClass: "Ação de Cobrança",
+      mode: "copilot",
+    },
   });
 
-  const onSubmit = async (data: any) => {
+  const mode = watch("mode");
+
+  const handleFilePick = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const list = event.target.files ? Array.from(event.target.files) : [];
+    if (!list.length) return;
+    setFiles((prev) => [
+      ...prev,
+      ...list.map((f) => ({
+        name: f.name,
+        type: classifyFile(f.name),
+        size: f.size,
+        mimeType: f.type || "application/octet-stream",
+      })),
+    ]);
+    event.target.value = "";
+  };
+
+  const removeFile = (index: number) => {
+    setFiles((prev) => prev.filter((_, i) => i !== index));
+  };
+
+  const setFileType = (index: number, type: string) => {
+    setFiles((prev) => prev.map((f, i) => (i === index ? { ...f, type } : f)));
+  };
+
+  const onSubmit = async (data: FormValues) => {
     setLoading(true);
     try {
-      const res = await fetch("/api/cases", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data)
+      const created = await api.createCase(data);
+      for (const f of files) {
+        await api.addFile(created.id, {
+          name: f.name,
+          type: f.type,
+          path: `uploads/${created.id}/${f.name}`,
+          mimeType: f.mimeType,
+          size: f.size,
+        });
+      }
+      pushToast({
+        tone: "success",
+        title: "Processo cadastrado",
+        message: "Você pode iniciar o pipeline de auditoria agora.",
       });
-      const newCase = await res.json();
-      navigate(`/case/${newCase.id}`);
-    } catch (error) {
-      console.error(error);
+      navigate(`/case/${created.id}/overview`);
+    } catch (e: any) {
+      pushToast({ tone: "error", title: "Falha ao criar processo", message: e?.message });
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="p-8 max-w-3xl mx-auto h-full">
-      <div className="mb-8 border-b border-slate-200 pb-6">
-        <h1 className="text-3xl font-serif font-black text-slate-900 tracking-tight">Novo Processo</h1>
-        <p className="text-slate-500 mt-2">Inicie uma nova auditoria probatória em 5 fases.</p>
+    <div className="p-8 max-w-4xl mx-auto">
+      <div className="mb-8">
+        <p className="ar-kicker">Intake institucional</p>
+        <h1 className="text-3xl md:text-4xl font-serif font-black text-slate-900 tracking-tight mt-2">
+          Novo processo
+        </h1>
+        <p className="text-slate-500 mt-2 max-w-2xl">
+          Registre o processo, indique o acervo documental e escolha o modo de execução. O pipeline inicia na Fase 1 — Auditoria Probatória.
+        </p>
       </div>
 
-      <form onSubmit={handleSubmit(onSubmit)} className="bg-white border border-slate-200 rounded-2xl shadow-sm p-8 space-y-8">
-        
-        <div className="grid grid-cols-2 gap-6">
-          <div className="space-y-2">
-            <label className="text-xs font-bold uppercase tracking-widest text-slate-500">Número do Processo</label>
-            <input {...register('processNumber')} className="w-full bg-slate-50 border border-slate-200 rounded-lg px-4 py-3 text-sm font-mono text-slate-900 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all outline-none" placeholder="0000000-00.0000.0.00.0000" />
-            {errors.processNumber && <span className="text-xs text-red-500">{String(errors.processNumber.message)}</span>}
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+        <section className="ar-surface p-6 space-y-6">
+          <Legend icon={<UserRound size={16} />} title="Identificação do processo" />
+          <div className="grid md:grid-cols-2 gap-5">
+            <Field label="Número do processo" error={errors.processNumber?.message}>
+              <input {...register("processNumber")} placeholder="0000000-00.0000.0.00.0000" className="ar-input font-mono" />
+            </Field>
+            <Field label="Classe processual" error={errors.caseClass?.message}>
+              <input {...register("caseClass")} className="ar-input" />
+            </Field>
+            <Field label="Vara / Juízo" error={errors.court?.message}>
+              <input {...register("court")} placeholder="3ª Vara Cível" className="ar-input" />
+            </Field>
+            <Field label="Comarca" error={errors.district?.message}>
+              <input {...register("district")} placeholder="Rio de Janeiro" className="ar-input" />
+            </Field>
+            <Field label="Autor(a)" error={errors.plaintiff?.message}>
+              <input {...register("plaintiff")} className="ar-input" />
+            </Field>
+            <Field label="Réu(é)" error={errors.defendant?.message}>
+              <input {...register("defendant")} className="ar-input" />
+            </Field>
+            <Field label="Valor da causa">
+              <input {...register("caseValue")} placeholder="R$ 0,00" className="ar-input" />
+            </Field>
           </div>
-          <div className="space-y-2">
-            <label className="text-xs font-bold uppercase tracking-widest text-slate-500">Classe Processual</label>
-            <input {...register('caseClass')} className="w-full bg-slate-50 border border-slate-200 rounded-lg px-4 py-3 text-sm focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all outline-none" />
-          </div>
-        </div>
 
-        <div className="grid grid-cols-2 gap-6">
-          <div className="space-y-2">
-             <label className="text-xs font-bold uppercase tracking-widest text-slate-500">Vara / Juízo</label>
-             <input {...register('court')} className="w-full bg-slate-50 border border-slate-200 rounded-lg px-4 py-3 text-sm focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all outline-none" placeholder="Ex: 1ª Vara Cível" />
-          </div>
-          <div className="space-y-2">
-             <label className="text-xs font-bold uppercase tracking-widest text-slate-500">Comarca</label>
-             <input {...register('district')} className="w-full bg-slate-50 border border-slate-200 rounded-lg px-4 py-3 text-sm focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all outline-none" placeholder="Ex: São Paulo" />
-          </div>
-        </div>
+          <Field label="Síntese do caso (opcional)">
+            <textarea
+              {...register("summary")}
+              rows={3}
+              className="ar-input resize-none"
+              placeholder="Breve descrição dos pedidos, controvérsias e estado atual dos autos."
+            />
+          </Field>
+        </section>
 
-        <div className="grid grid-cols-2 gap-6">
-          <div className="space-y-2">
-             <label className="text-xs font-bold uppercase tracking-widest text-slate-500">Autor (a)</label>
-             <input {...register('plaintiff')} className="w-full bg-slate-50 border border-slate-200 rounded-lg px-4 py-3 text-sm focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all outline-none" />
+        <section className="ar-surface p-6 space-y-4">
+          <Legend icon={<Zap size={16} />} title="Modo de execução" />
+          <div className="grid md:grid-cols-2 gap-4">
+            <ModeCard
+              selected={mode === "automatic"}
+              onClick={() => setValue("mode", "automatic", { shouldDirty: true })}
+              title="Automático"
+              description="O Actus Rect executa as 5 fases em sequência e apresenta o relatório consolidado."
+            />
+            <ModeCard
+              selected={mode === "copilot"}
+              onClick={() => setValue("mode", "copilot", { shouldDirty: true })}
+              title="Copilotado"
+              description="Fase a fase, com checkpoint humano, chat contextual e aprovação antes de avançar."
+            />
           </div>
-          <div className="space-y-2">
-             <label className="text-xs font-bold uppercase tracking-widest text-slate-500">Réu (é)</label>
-             <input {...register('defendant')} className="w-full bg-slate-50 border border-slate-200 rounded-lg px-4 py-3 text-sm focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all outline-none" />
-          </div>
-        </div>
+        </section>
 
-        <div className="pt-6 border-t border-slate-100 flex justify-end">
-          <button type="submit" disabled={loading} className="flex items-center gap-2 bg-slate-900 text-white px-8 py-3.5 rounded-xl font-bold hover:bg-slate-800 shadow-xl shadow-slate-900/20 transition-all active:scale-95 disabled:opacity-50">
-            {loading ? <Loader2 className="animate-spin" size={18} /> : <><Upload size={18} /> Cadastrar e Iniciar Auditoria <ArrowRight size={18} /></>}
+        <section className="ar-surface p-6 space-y-4">
+          <Legend icon={<FilePlus2 size={16} />} title="Acervo documental" />
+          <p className="text-sm text-slate-500">
+            Declare os arquivos do processo (autos, contrato, comprovantes, sentença publicada). O upload binário pode
+            ser vinculado posteriormente no workspace do caso.
+          </p>
+
+          <label className="flex flex-col items-center justify-center gap-3 border-2 border-dashed border-slate-200 rounded-xl p-8 text-center cursor-pointer hover:border-[#a78244] transition-colors bg-slate-50/50">
+            <Upload size={22} className="text-slate-400" />
+            <span className="text-sm font-semibold text-slate-700">Selecione os arquivos do acervo</span>
+            <span className="text-xs text-slate-500">PDF, DOCX, XLSX, imagens — registrados como manifesto do caso.</span>
+            <input type="file" multiple onChange={handleFilePick} className="hidden" />
+          </label>
+
+          {files.length > 0 && (
+            <div className="divide-y divide-slate-100 border border-slate-100 rounded-xl overflow-hidden">
+              {files.map((f, i) => (
+                <div key={`${f.name}-${i}`} className="flex flex-wrap items-center gap-3 px-4 py-3">
+                  <FilePlus2 size={14} className="text-slate-400" />
+                  <span className="text-sm font-medium text-slate-800 truncate flex-1">{f.name}</span>
+                  <select
+                    value={f.type}
+                    onChange={(e) => setFileType(i, e.target.value)}
+                    className="text-xs font-semibold bg-slate-50 border border-slate-200 rounded-md px-2 py-1"
+                  >
+                    <option value="autos">Autos</option>
+                    <option value="anexo">Anexo</option>
+                    <option value="contrato">Contrato</option>
+                    <option value="sentenca_publicada">Sentença publicada</option>
+                    <option value="minuta">Minuta</option>
+                  </select>
+                  <span className="text-[10px] font-mono text-slate-400">{(f.size / 1024).toFixed(1)} KB</span>
+                  <button
+                    type="button"
+                    onClick={() => removeFile(i)}
+                    className="ar-btn-ghost text-rose-500 hover:text-rose-700 hover:bg-rose-50"
+                    title="Remover"
+                  >
+                    <Trash2 size={14} />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+
+        <div className="flex justify-between items-center pt-2">
+          <button type="button" onClick={() => navigate(-1)} className="ar-btn-ghost">
+            Cancelar
+          </button>
+          <button type="submit" disabled={loading} className="ar-btn-primary">
+            {loading ? <Spinner /> : <Upload size={14} />}
+            {loading ? "Cadastrando…" : "Cadastrar e abrir workspace"}
+            <ArrowRight size={14} />
           </button>
         </div>
       </form>
     </div>
   );
+}
+
+function Legend({ icon, title }: { icon: React.ReactNode; title: string }) {
+  return (
+    <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
+      <span className="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center">{icon}</span>
+      <h2 className="font-bold text-slate-800 tracking-tight">{title}</h2>
+    </div>
+  );
+}
+
+function Field({
+  label,
+  error,
+  children,
+}: {
+  label: string;
+  error?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <label className="flex flex-col gap-1.5">
+      <span className="ar-kicker">{label}</span>
+      {children}
+      {error && <span className="text-[11px] text-rose-600 font-semibold">{error}</span>}
+    </label>
+  );
+}
+
+function ModeCard({
+  selected,
+  onClick,
+  title,
+  description,
+}: {
+  selected: boolean;
+  onClick: () => void;
+  title: string;
+  description: string;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`text-left p-5 rounded-xl border transition-all ${
+        selected
+          ? "bg-[#0b1220] text-slate-100 border-[#0b1220] shadow-lg"
+          : "bg-white text-slate-800 border-slate-200 hover:border-slate-300"
+      }`}
+    >
+      <p className={`ar-kicker ${selected ? "text-slate-400" : "text-slate-400"}`}>Modo</p>
+      <h3 className={`font-bold text-base mt-1 ${selected ? "text-white" : "text-slate-900"}`}>{title}</h3>
+      <p className={`text-sm leading-relaxed mt-2 ${selected ? "text-slate-300" : "text-slate-500"}`}>{description}</p>
+    </button>
+  );
+}
+
+function classifyFile(name: string): string {
+  const lower = name.toLowerCase();
+  if (lower.includes("petic") || lower.includes("autos") || lower.includes("contest")) return "autos";
+  if (lower.includes("sentenc")) return "sentenca_publicada";
+  if (lower.includes("contrat")) return "contrato";
+  if (lower.includes("minuta")) return "minuta";
+  return "anexo";
 }

@@ -1,71 +1,93 @@
-/**
- * @license
- * SPDX-License-Identifier: Apache-2.0
- */
-
-import React, { useEffect } from 'react';
-import { Routes, Route, Outlet, useNavigate, useLocation } from 'react-router-dom';
-import { 
-  FileText, 
-  Search, 
-  ShieldCheck, 
-  Download, 
-  FileSpreadsheet, 
-  Cpu, 
-  Database,
+import { useEffect } from "react";
+import { Routes, Route, Outlet, useLocation, useNavigate, useParams } from "react-router-dom";
+import {
+  Download,
+  FileText,
+  FolderOpen,
   LayoutDashboard,
-  CheckCircle2,
-  AlertTriangle,
-  Info,
-  Scale,
-  FolderOpen
-} from 'lucide-react';
-import { motion } from 'motion/react';
-import { useAppStore } from './store';
+  MessageSquare,
+  Settings as SettingsIcon,
+  GitCompareArrows,
+  ScanLine,
+  ScrollText,
+  ShieldCheck,
+  Grid3x3,
+  Printer,
+  Power,
+  BookMarked,
+} from "lucide-react";
+import { BrandLockup } from "./components/Brand";
+import { Toasts } from "./components/Toasts";
+import { useAppStore } from "./store";
 
-// --- Layouts & Common ---
+import LandingPage from "./pages/Landing";
+import DashboardPage from "./pages/Dashboard";
+import NewCasePage from "./pages/NewCase";
+import WorkspacePage from "./pages/case/Workspace";
+import PhaseAuditorPage from "./pages/case/PhaseAuditor";
+import PhaseMatrixPage from "./pages/case/PhaseMatrix";
+import PhaseDraftPage from "./pages/case/PhaseDraft";
+import PhaseShieldPage from "./pages/case/PhaseShield";
+import PhaseExportPage from "./pages/case/PhaseExport";
+import CopilotChatPage from "./pages/case/CopilotChat";
+import InteractiveReportPage from "./pages/case/InteractiveReport";
+import ComparisonPage from "./pages/case/Comparison";
+import SettingsPage from "./pages/Settings";
+import TriagePage from "./pages/case/Triage";
+import ReadingPage from "./pages/case/Reading";
+import ConsolidationPage from "./pages/case/Consolidation";
+import FactsMapPage from "./pages/case/FactsMap";
+
+import { PHASES, phasePath, toneClasses } from "./lib/domain/phases";
 
 function Topbar() {
-  const { activeCase } = useAppStore();
+  const { activeCase, status } = useAppStore();
   const navigate = useNavigate();
+
   return (
-    <header className="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-8 flex-shrink-0 z-10 shadow-sm shadow-slate-200/50">
-      <div className="flex items-center gap-6 cursor-pointer" onClick={() => navigate('/')}>
-        <div className="flex items-center gap-2 relative">
-          <div className="relative w-8 h-8 bg-gradient-to-br from-slate-800 to-slate-900 rounded-md flex items-center justify-center shadow-sm border border-slate-700">
-            <Scale className="text-emerald-400 absolute opacity-30" size={18} strokeWidth={2} />
-            <span className="text-slate-100 font-serif font-bold text-lg relative z-10 leading-none tracking-tighter">A</span>
-          </div>
-          <h1 className="text-slate-900 font-serif font-black text-xl tracking-tighter">
-            ACTUS<span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 to-blue-600 font-sans ml-0.5">RECT</span>
-          </h1>
-        </div>
-      </div>
-      {activeCase ? (
-        <div className="flex items-center gap-6">
-          <div className="flex flex-col items-end">
-            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest leading-none mb-1">Processo em Auditoria</span>
-            <div className="flex items-center gap-3">
-               <span className="text-xs text-slate-400 italic font-serif opacity-80 select-none">{activeCase.caseClass || 'Ação Declaratória'}</span>
-               <span className="text-sm font-mono font-bold bg-slate-100 text-slate-700 px-2 py-0.5 rounded border border-slate-200 uppercase">{activeCase.processNumber}</span>
+    <header className="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-8 flex-shrink-0 z-10 ar-no-print">
+      <button type="button" onClick={() => navigate("/")} className="flex items-center gap-3 hover:opacity-80 transition-opacity">
+        <BrandLockup size={36} />
+      </button>
+
+      <div className="flex items-center gap-3">
+        {activeCase ? (
+          <>
+            <div className="hidden md:flex flex-col items-end leading-tight">
+              <span className="ar-kicker">Processo em auditoria</span>
+              <div className="flex items-center gap-2 mt-0.5">
+                <span className="text-xs text-slate-500 italic font-serif">{activeCase.caseClass}</span>
+                <span className="text-[11px] font-mono font-bold text-slate-800 bg-slate-100 px-2 py-0.5 rounded border border-slate-200">
+                  {activeCase.processNumber}
+                </span>
+              </div>
             </div>
+            <div className="flex items-center gap-2 border-l border-slate-200 pl-4">
+              <button type="button" onClick={() => navigate(`/case/${activeCase.id}/report`)} className="ar-btn-secondary" title="Relatório interativo">
+                <BookMarked size={14} /> Relatório
+              </button>
+              <button type="button" onClick={() => navigate(`/case/${activeCase.id}/chat`)} className="ar-btn-primary" title="Abrir copiloto">
+                <MessageSquare size={14} /> Copiloto
+              </button>
+            </div>
+          </>
+        ) : (
+          <div className="flex items-center gap-2">
+            <button type="button" onClick={() => navigate("/dashboard")} className="ar-btn-ghost" title="Painel">
+              <LayoutDashboard size={14} /> Painel
+            </button>
+            <button type="button" onClick={() => navigate("/settings")} className="ar-btn-ghost" title="Configurações">
+              <SettingsIcon size={14} /> Configurações
+            </button>
+            <span
+              className={`ar-badge ${status?.aiEnabled ? "bg-emerald-50 text-emerald-700 border-emerald-200" : "bg-amber-50 text-amber-800 border-amber-200"}`}
+              title={status?.aiEnabled ? `Gemini ${status.model} ativo` : "Configure GEMINI_API_KEY em .env"}
+            >
+              <Power size={10} /> {status?.aiEnabled ? "IA ativa" : "IA em contingência"}
+            </span>
           </div>
-          <div className="flex items-center gap-3 border-l border-slate-200 pl-6">
-             <button className="flex items-center gap-2 px-4 py-2 text-xs font-semibold text-slate-600 bg-white border border-slate-300 rounded-lg hover:border-slate-400 hover:bg-slate-50 transition-all shadow-sm">
-                <Download size={14} />
-                <span>Exportar Parecer</span>
-             </button>
-             <button onClick={() => navigate(`/case/${activeCase.id}/chat`)} className="flex items-center gap-2 px-5 py-2 text-xs font-bold text-white bg-slate-900 rounded-lg hover:bg-slate-800 transition-all shadow-md">
-                <Search size={14} />
-                <span>Copiloto de IA</span>
-             </button>
-          </div>
-        </div>
-      ) : (
-        <div className="flex items-center gap-3">
-           <button onClick={() => navigate('/dashboard')} className="text-xs font-bold text-slate-600 hover:text-slate-900 px-4 py-2 rounded-lg hover:bg-slate-100 transition-colors">Voltar ao Painel</button>
-        </div>
-      )}
+        )}
+      </div>
     </header>
   );
 }
@@ -74,150 +96,153 @@ function Sidebar() {
   const { activeCase } = useAppStore();
   const location = useLocation();
   const navigate = useNavigate();
+  const params = useParams();
+  const caseId = activeCase?.id ?? params.id;
 
-  if (!activeCase) return null;
+  if (!caseId) return null;
+
+  const sections = [
+    { icon: <ScanLine size={16} />, label: "Visão geral", path: `/case/${caseId}/overview`, match: (p: string) => p.endsWith("/overview"), dotColor: "bg-slate-500" },
+    { icon: <FolderOpen size={16} />, label: "Triagem dos Autos", path: `/case/${caseId}/triage`, match: (p: string) => p.endsWith("/triage"), dotColor: "bg-slate-500" },
+    { icon: <FileText size={16} />, label: "Leitura Guiada", path: `/case/${caseId}/reading`, match: (p: string) => p.endsWith("/reading"), dotColor: "bg-emerald-500" },
+    { icon: <LayoutDashboard size={16} />, label: "Consolidação do Caso", path: `/case/${caseId}/consolidation`, match: (p: string) => p.endsWith("/consolidation"), dotColor: "bg-emerald-500" },
+    { icon: <ShieldCheck size={16} />, label: "Mapa de Fatos e Provas", path: `/case/${caseId}/factsmap`, match: (p: string) => p.endsWith("/factsmap"), dotColor: "bg-blue-500" },
+    ...PHASES.map((ph) => ({
+      icon:
+        ph.number === 1 ? <ShieldCheck size={16} /> :
+        ph.number === 2 ? <Grid3x3 size={16} /> :
+        ph.number === 3 ? <ScrollText size={16} /> :
+        ph.number === 4 ? <ShieldCheck size={16} /> :
+        <Printer size={16} />,
+      label: `${ph.subtitle} · ${ph.label}`,
+      path: phasePath(caseId, ph.number),
+      match: (p: string) => p === phasePath(caseId, ph.number),
+      tone: ph.tone,
+      phase: ph.number,
+      dotColor: undefined as string | undefined,
+    })),
+    { icon: <MessageSquare size={16} />, label: "Copiloto", path: `/case/${caseId}/chat`, match: (p: string) => p.endsWith("/chat"), dotColor: "bg-slate-500" },
+    { icon: <GitCompareArrows size={16} />, label: "Comparação", path: `/case/${caseId}/comparison`, match: (p: string) => p.endsWith("/comparison"), dotColor: "bg-slate-500" },
+    { icon: <BookMarked size={16} />, label: "Relatório", path: `/case/${caseId}/report`, match: (p: string) => p.endsWith("/report"), dotColor: "bg-slate-500" },
+    { icon: <Download size={16} />, label: "Exportação", path: `/case/${caseId}/export`, match: (p: string) => p.endsWith("/export"), dotColor: "bg-slate-500" },
+  ];
 
   return (
-    <aside className="w-64 bg-slate-900 text-slate-300 flex flex-col border-r border-slate-800 flex-shrink-0 transition-all">
-      <div className="p-6 border-b border-slate-800">
-        <h2 className="text-white font-bold text-sm tracking-tight truncate" title={activeCase.processNumber}>{activeCase.processNumber}</h2>
-        <p className="text-[10px] text-slate-500 uppercase tracking-widest mt-1 truncate" title={activeCase.plaintiff}>{activeCase.plaintiff.split(' ')[0]}</p>
+    <aside className="w-[260px] bg-[#0b1220] text-slate-300 flex flex-col border-r border-black/40 flex-shrink-0 ar-no-print">
+      <div className="p-5 border-b border-white/5">
+        <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-slate-500">Processo</p>
+        <p className="mt-1 font-mono text-sm font-bold text-white truncate" title={activeCase?.processNumber}>
+          {activeCase?.processNumber ?? "—"}
+        </p>
+        <p className="mt-0.5 text-xs text-slate-400 truncate" title={`${activeCase?.plaintiff} × ${activeCase?.defendant}`}>
+          {activeCase?.plaintiff} × {activeCase?.defendant}
+        </p>
       </div>
-      
-      <nav className="flex-1 p-4 space-y-2 overflow-y-auto">
-        <div className="text-[10px] font-bold text-slate-500 uppercase px-3 py-2 tracking-widest">Pipeline de Análise</div>
-        
-        <SidebarItem 
-          id="nav-auditor" 
-          icon={<ShieldCheck size={16} />} 
-          label="Fase 1: Auditoria (RAG)" 
-          status={activeCase.currentPhase >= 1 ? 'active' : 'pending'} 
-          color="emerald" 
-          onClick={() => navigate(`/case/${activeCase.id}`)}
-          isActive={location.pathname === `/case/${activeCase.id}`}
-        />
-        <SidebarItem 
-          id="nav-matrix" 
-          icon={<LayoutDashboard size={16} />} 
-          label="Fase 2: Matriz" 
-          status={activeCase.currentPhase >= 2 ? 'active' : 'pending'} 
-          color="blue" 
-          onClick={() => navigate(`/case/${activeCase.id}/matrix`)}
-          isActive={location.pathname === `/case/${activeCase.id}/matrix`}
-        />
-        <SidebarItem 
-          id="nav-draft" 
-          icon={<FileText size={16} />} 
-          label="Fase 3: Redação" 
-          status={activeCase.currentPhase >= 3 ? 'active' : 'pending'} 
-          color="amber"
-          onClick={() => navigate(`/case/${activeCase.id}/draft`)} 
-          isActive={location.pathname === `/case/${activeCase.id}/draft`}
-        />
-        <SidebarItem 
-          id="nav-shield" 
-          icon={<AlertTriangle size={16} />} 
-          label="Fase 4: Blindagem" 
-          status={activeCase.currentPhase >= 4 ? 'active' : 'pending'} 
-          color="slate" 
-          onClick={() => navigate(`/case/${activeCase.id}/shield`)}
-          isActive={location.pathname === `/case/${activeCase.id}/shield`}
-        />
-        <SidebarItem 
-          id="nav-export" 
-          icon={<Download size={16} />} 
-          label="Fase 5: Exportação" 
-          status={activeCase.currentPhase >= 5 ? 'active' : 'pending'} 
-          color="slate" 
-          onClick={() => navigate(`/case/${activeCase.id}/export`)}
-          isActive={location.pathname === `/case/${activeCase.id}/export`}
-        />
+      <nav className="flex-1 p-3 space-y-1 overflow-y-auto custom-scrollbar">
+        <p className="ar-kicker px-3 py-2 text-slate-500">Pipeline</p>
+        {sections.map((item) => {
+          const isActive = item.match(location.pathname);
+          const reached = !("phase" in item) || (activeCase && activeCase.currentPhase >= (item as any).phase);
+          const toneDot = (item as any).tone ? toneClasses((item as any).tone).dot : "";
+          const dotCls = (item as any).dotColor ?? (toneDot || "bg-slate-500");
+          return (
+            <button
+              type="button"
+              key={item.path}
+              onClick={() => navigate(item.path)}
+              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold transition-colors text-left ${
+                isActive
+                  ? "bg-white/10 text-white"
+                  : "text-slate-300 hover:text-white hover:bg-white/5"
+              } ${!reached ? "opacity-60" : ""}`}
+            >
+              <span className={`w-1.5 h-1.5 rounded-full ${dotCls}`} />
+              <span className="flex-1 truncate">{item.label}</span>
+              <span className="text-slate-500">{item.icon}</span>
+            </button>
+          );
+        })}
       </nav>
-
-      <div className="p-4 border-t border-slate-800">
-        <div className="bg-slate-800 p-4 rounded-xl shadow-inner border border-slate-700/50">
-          <div className="flex justify-between items-center mb-2">
-            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Maturidade</p>
-            <Cpu size={12} className="text-emerald-400" />
-          </div>
-          <div className="flex items-end justify-between">
-            <span className="text-2xl font-mono font-bold text-white tracking-tighter">FASE {activeCase.currentPhase}</span>
-            <span className="text-[9px] font-bold text-emerald-400 bg-emerald-400/10 px-1.5 py-0.5 rounded border border-emerald-400/20 uppercase tracking-tighter">{activeCase.status}</span>
-          </div>
+      <div className="p-4 border-t border-white/5 text-xs text-slate-400 space-y-1">
+        <p className="ar-kicker text-slate-500">Maturidade</p>
+        <div className="flex items-center justify-between">
+          <span className="font-mono text-white font-bold">Fase {activeCase?.currentPhase ?? 1}</span>
+          <span className="text-[10px] uppercase tracking-[0.2em]">{activeCase?.status}</span>
         </div>
       </div>
     </aside>
   );
 }
 
-function SidebarItem({ icon, label, status, color, id, onClick, isActive }: { icon: React.ReactNode, label: string, status: 'active' | 'pending' | 'disabled', color: string, id: string, onClick: () => void, isActive: boolean }) {
-  const colorMap: Record<string, string> = {
-    emerald: 'bg-emerald-500',
-    blue: 'bg-blue-500',
-    amber: 'bg-amber-500',
-    slate: 'bg-slate-600'
-  };
+function CaseLayout() {
+  const { id } = useParams();
+  const { activeCase, loadCase } = useAppStore();
+  useEffect(() => {
+    if (id && activeCase?.id !== id) {
+      loadCase(id);
+    }
+  }, [id, activeCase?.id, loadCase]);
 
-  return (
-    <div 
-      id={id}
-      onClick={status !== 'disabled' ? onClick : undefined}
-      className={`flex items-center justify-between px-3 py-2.5 text-sm rounded-lg transition-all border border-transparent cursor-pointer
-        ${isActive ? 'bg-slate-800 text-white border-slate-700 shadow-md' : 'text-slate-400 hover:bg-slate-800/50 hover:text-slate-200'}
-        ${status === 'disabled' || status === 'pending' ? 'opacity-40 pointer-events-none' : ''}
-      `}
-    >
-      <div className="flex items-center gap-3">
-        <span className={`w-1.5 h-1.5 rounded-full ${colorMap[color]}`}></span>
-        <span className="font-semibold">{label}</span>
-      </div>
-      <div className="opacity-30">
-        {icon}
-      </div>
-    </div>
-  );
-}
-
-function AppLayout() {
   return (
     <div className="flex h-screen w-full bg-slate-50 overflow-hidden font-sans text-slate-900">
       <Sidebar />
       <div className="flex-1 flex flex-col h-full overflow-hidden relative">
         <Topbar />
-        <div className="flex-1 overflow-y-auto custom-scrollbar relative">
+        <div className="flex-1 overflow-y-auto custom-scrollbar">
           <Outlet />
         </div>
       </div>
+      <Toasts />
     </div>
   );
 }
 
-// --- Pages ---
-
-import LandingPage from './pages/Landing';
-import DashboardPage from './pages/Dashboard';
-import NewCasePage from './pages/NewCase';
-import PhaseAuditorPage from './pages/PhaseAuditor';
-import PhaseMatrixPage from './pages/PhaseMatrix';
-import PhaseDraftPage from './pages/PhaseDraft';
-import CopilotChatPage from './pages/CopilotChat';
-import PhaseExportPage from './pages/PhaseExport';
+function ShellLayout() {
+  return (
+    <div className="flex h-screen w-full bg-slate-50 overflow-hidden font-sans text-slate-900">
+      <div className="flex-1 flex flex-col h-full overflow-hidden">
+        <Topbar />
+        <div className="flex-1 overflow-y-auto custom-scrollbar">
+          <Outlet />
+        </div>
+      </div>
+      <Toasts />
+    </div>
+  );
+}
 
 export default function App() {
+  const { refreshStatus } = useAppStore();
+  useEffect(() => {
+    refreshStatus();
+    const id = setInterval(refreshStatus, 60000);
+    return () => clearInterval(id);
+  }, [refreshStatus]);
+
   return (
     <Routes>
-      <Route path="/" element={<AppLayout />}>
+      <Route element={<ShellLayout />}>
         <Route index element={<LandingPage />} />
         <Route path="dashboard" element={<DashboardPage />} />
         <Route path="case/new" element={<NewCasePage />} />
-        <Route path="case/:id" element={<PhaseAuditorPage />} />
-        <Route path="case/:id/matrix" element={<PhaseMatrixPage />} />
-        <Route path="case/:id/draft" element={<PhaseDraftPage />} />
-        <Route path="case/:id/shield" element={<div className="p-8"><h1 className="text-2xl font-serif">Fase 4: Blindagem Técnica em construção</h1></div>} />
-        <Route path="case/:id/export" element={<PhaseExportPage />} />
-        <Route path="case/:id/chat" element={<CopilotChatPage />} />
+        <Route path="settings" element={<SettingsPage />} />
+      </Route>
+
+      <Route path="case/:id" element={<CaseLayout />}>
+        <Route index element={<PhaseAuditorPage />} />
+        <Route path="overview" element={<WorkspacePage />} />
+        <Route path="triage" element={<TriagePage />} />
+        <Route path="reading" element={<ReadingPage />} />
+        <Route path="consolidation" element={<ConsolidationPage />} />
+        <Route path="factsmap" element={<FactsMapPage />} />
+        <Route path="matrix" element={<PhaseMatrixPage />} />
+        <Route path="draft" element={<PhaseDraftPage />} />
+        <Route path="shield" element={<PhaseShieldPage />} />
+        <Route path="export" element={<PhaseExportPage />} />
+        <Route path="chat" element={<CopilotChatPage />} />
+        <Route path="report" element={<InteractiveReportPage />} />
+        <Route path="comparison" element={<ComparisonPage />} />
       </Route>
     </Routes>
   );
 }
-
