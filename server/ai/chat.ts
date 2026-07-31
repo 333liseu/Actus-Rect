@@ -6,7 +6,7 @@
  * still reflects the user's question when the AI is unavailable.
  */
 
-import { generateText, isAIEnabled } from "./gemini.js";
+import { generateText, isAIEnabled } from "./provider.js";
 import { PROMPT_CHAT, SYSTEM_CORE, type CasePromptContext } from "./prompts.js";
 
 export interface ChatTurn {

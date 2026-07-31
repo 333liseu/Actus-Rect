@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { isAIEnabled } from "../ai/gemini.js";
+import { isAIEnabled } from "../ai/provider.js";
 import { prisma } from "../prisma.js";
 
 export const systemRouter = Router();

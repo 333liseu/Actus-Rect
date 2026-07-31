@@ -5,7 +5,7 @@
  * structured report. Always resolves thanks to a deterministic fallback.
  */
 
-import { generateJSON } from "./gemini.js";
+import { generateJSON } from "./provider.js";
 import { PROMPT_COMPARISON, SYSTEM_CORE } from "./prompts.js";
 import { comparisonSchema, type ComparisonResponse } from "./schemas.js";
 import { fallbackComparison } from "./fallbacks.js";

@@ -12,6 +12,7 @@ import { comparisonsRouter } from "./server/routes/comparisons.js";
 import { exportsRouter } from "./server/routes/exports.js";
 import { systemRouter } from "./server/routes/system.js";
 import { demoRouter } from "./server/routes/demo.js";
+import { providerLabel } from "./server/ai/provider.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -71,7 +72,7 @@ async function start() {
     // eslint-disable-next-line no-console
     console.log(`[actus-rect] server running at http://localhost:${PORT}`);
     // eslint-disable-next-line no-console
-    console.log(`[actus-rect] AI enabled: ${!!process.env.GEMINI_API_KEY}`);
+    console.log(`[actus-rect] IA: ${providerLabel()}`);
   });
 }
 

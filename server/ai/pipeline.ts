@@ -7,7 +7,7 @@
  * banners to the operator.
  */
 
-import { generateJSON, generateText, isAIEnabled } from "./gemini.js";
+import { generateJSON, generateText, isAIEnabled } from "./provider.js";
 import {
   PROMPT_PHASE_1,
   PROMPT_PHASE_2,
