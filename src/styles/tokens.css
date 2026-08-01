@@ -1,0 +1,194 @@
+/**
+ * DECISIUM — Design tokens
+ * ========================
+ *
+ * Fonte única de verdade do sistema visual. Nenhum componente deve escrever
+ * cor, raio, sombra ou espaçamento literal: tudo sai daqui.
+ *
+ * Três camadas, nesta ordem:
+ *
+ *   1. PALETA      valores absolutos (navy-900, gold-500). Não mudam com o tema.
+ *   2. SEMÂNTICA   papéis (superfície, texto, borda). Mudam entre claro e escuro.
+ *   3. UTILITÁRIOS o Tailwind gera as classes a partir das duas anteriores.
+ *
+ * A separação importa: um componente pede `bg-surface`, não `bg-white`. Assim o
+ * dark mode é uma troca de variáveis, não uma segunda folha de estilo.
+ */
+
+/* Dark mode por classe, não por preferência do sistema — o §28 pede as três
+   opções (claro, escuro, sistema), e a terceira é resolvida no JS aplicando a
+   classe. `:where()` mantém a especificidade em zero. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  /* ─────────────────── tipografia ─────────────────── */
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-serif: "Cormorant Garamond", ui-serif, Georgia, "Times New Roman", serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Escala tipográfica. Passos curtos no corpo (onde a leitura acontece) e
+     largos no display, para hierarquia sem inflar a interface. */
+  --text-legend: 0.6875rem;      /* 11px — legenda, metadado */
+  --text-legend--line-height: 1rem;
+  --text-label: 0.75rem;         /* 12px — label, chip */
+  --text-label--line-height: 1.125rem;
+  --text-aux: 0.8125rem;         /* 13px — texto auxiliar */
+  --text-aux--line-height: 1.25rem;
+  --text-body: 0.875rem;         /* 14px — corpo da interface */
+  --text-body--line-height: 1.375rem;
+  --text-subtitle: 1rem;         /* 16px */
+  --text-subtitle--line-height: 1.5rem;
+  --text-section: 1.125rem;      /* 18px — título de seção */
+  --text-section--line-height: 1.625rem;
+  --text-page: 1.5rem;           /* 24px — título de página */
+  --text-page--line-height: 2rem;
+  --text-display: 2.25rem;       /* 36px */
+  --text-display--line-height: 2.625rem;
+
+  /* ─────────────────── paleta institucional ─────────────────── */
+  /* Azul-marinho: autoridade e sobriedade. Base da identidade. */
+  --color-navy-950: #071426;
+  --color-navy-900: #0a1b31;
+  --color-navy-800: #102742;
+  --color-navy-700: #173653;
+  --color-navy-600: #1f4667;
+  --color-navy-500: #2a5a80;
+
+  /* Dourado: usado em detalhe, nunca em bloco. Marca aprovação e identidade. */
+  --color-gold-700: #96701f;
+  --color-gold-600: #b78a2c;
+  --color-gold-500: #c9a24a;
+  --color-gold-400: #d8b866;
+  --color-gold-300: #e4cd92;
+  --color-gold-200: #eeddaf;
+  --color-gold-100: #f7eed8;
+
+  /* Neutros levemente azulados, para conversar com o marinho. */
+  --color-gray-950: #111318;
+  --color-gray-900: #1a1d23;
+  --color-gray-800: #282c34;
+  --color-gray-700: #3a404a;
+  --color-gray-600: #5a6270;
+  --color-gray-500: #768090;
+  --color-gray-400: #a0a7b2;
+  --color-gray-300: #ccd1d8;
+  --color-gray-200: #e5e8ed;
+  --color-gray-100: #f1f3f6;
+  --color-gray-50: #f8f9fb;
+
+  /* Semânticas — matizes escolhidos para conviver com o marinho sem vibrar. */
+  --color-success-600: #0f7a52;
+  --color-success-500: #16a06b;
+  --color-success-100: #dcf4e9;
+  --color-warning-600: #a86a10;
+  --color-warning-500: #d18a1c;
+  --color-warning-100: #fbeed6;
+  --color-danger-600: #b02a2a;
+  --color-danger-500: #d63b3b;
+  --color-danger-100: #fbe0e0;
+  --color-info-600: #1a5f9e;
+  --color-info-500: #2b7cc4;
+  --color-info-100: #dcecfa;
+
+  /* Superfície de leitura da minuta — papel, não tela. */
+  --color-paper: #fdfbf6;
+  --color-paper-deep: #f7f2e7;
+
+  /* ─────────────────── geometria ─────────────────── */
+  --radius-xs: 0.25rem;
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.25rem;
+
+  /* Sombras discretas: o produto é institucional, não flutuante. */
+  --shadow-xs: 0 1px 2px rgb(10 27 49 / 0.05);
+  --shadow-sm: 0 1px 3px rgb(10 27 49 / 0.07), 0 1px 2px rgb(10 27 49 / 0.04);
+  --shadow-md: 0 4px 12px -2px rgb(10 27 49 / 0.09), 0 2px 6px -2px rgb(10 27 49 / 0.05);
+  --shadow-lg: 0 12px 28px -8px rgb(10 27 49 / 0.14), 0 4px 10px -4px rgb(10 27 49 / 0.06);
+  --shadow-xl: 0 24px 56px -16px rgb(10 27 49 / 0.20);
+
+  /* Transições curtas. §31 proíbe animação longa ou chamativa. */
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ─────────────────── camada semântica ───────────────────
+   Aqui moram os papéis. Um componente referencia o papel, nunca a cor. */
+
+:root {
+  --surface: #ffffff;             /* fundo de cartão, campo, painel */
+  --surface-sunken: #f8f9fb;      /* fundo da página, atrás dos cartões */
+  --surface-raised: #ffffff;      /* elemento sobreposto: menu, diálogo */
+  --surface-inverse: #0a1b31;     /* sidebar, cabeçalho institucional */
+  --surface-hover: #f1f3f6;
+  --surface-active: #e5e8ed;
+
+  --content-primary: #111318;     /* texto principal */
+  --content-secondary: #5a6270;   /* apoio, descrição */
+  --content-tertiary: #768090;    /* metadado, legenda */
+  --content-disabled: #a0a7b2;
+  --content-inverse: #ffffff;
+  --content-accent: #b78a2c;      /* dourado sobre fundo claro */
+
+  --border-subtle: #e5e8ed;       /* divisor interno */
+  --border-default: #ccd1d8;      /* contorno de campo e cartão */
+  --border-strong: #a0a7b2;       /* contorno em foco ou seleção */
+  --border-accent: #c9a24a;
+
+  --focus-ring: #2a5a80;
+  --overlay: rgb(7 20 38 / 0.45);
+}
+
+.dark {
+  /* Dark mode não é inversão: os fundos ficam profundos e levemente azulados,
+     mantendo a família do marinho, e o dourado clareia para preservar o
+     contraste sobre superfície escura. */
+  --surface: #1a1d23;
+  --surface-sunken: #111318;
+  --surface-raised: #282c34;
+  --surface-inverse: #071426;
+  --surface-hover: #282c34;
+  --surface-active: #3a404a;
+
+  --content-primary: #f1f3f6;
+  --content-secondary: #a0a7b2;
+  --content-tertiary: #768090;
+  --content-disabled: #5a6270;
+  --content-inverse: #111318;
+  --content-accent: #d8b866;
+
+  --border-subtle: #282c34;
+  --border-default: #3a404a;
+  --border-strong: #5a6270;
+  --border-accent: #b78a2c;
+
+  --focus-ring: #4d8ab8;
+  --overlay: rgb(0 0 0 / 0.6);
+}
+
+/* Expõe os papéis como utilitários: `bg-surface`, `text-content-secondary`,
+   `border-subtle`. `inline` faz o Tailwind resolver em tempo de execução, que é
+   o que permite a troca de tema sem recompilar. */
+@theme inline {
+  --color-surface: var(--surface);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-surface-raised: var(--surface-raised);
+  --color-surface-inverse: var(--surface-inverse);
+  --color-surface-hover: var(--surface-hover);
+  --color-surface-active: var(--surface-active);
+
+  --color-content-primary: var(--content-primary);
+  --color-content-secondary: var(--content-secondary);
+  --color-content-tertiary: var(--content-tertiary);
+  --color-content-disabled: var(--content-disabled);
+  --color-content-inverse: var(--content-inverse);
+  --color-content-accent: var(--content-accent);
+
+  --color-border-subtle: var(--border-subtle);
+  --color-border-default: var(--border-default);
+  --color-border-strong: var(--border-strong);
+  --color-border-accent: var(--border-accent);
+
+  --color-focus-ring: var(--focus-ring);
+}

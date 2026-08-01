@@ -1,78 +1,203 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700;900&family=JetBrains+Mono:wght@400;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Cormorant+Garamond:wght@600;700&family=JetBrains+Mono:wght@400;600&display=swap');
 @import "tailwindcss";
-
-@theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-serif: "Playfair Display", ui-serif, Georgia, serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
-
-  /* Actus Rect institutional palette */
-  --color-ink: #0b1220;          /* deep navy */
-  --color-ink-soft: #1b2438;
-  --color-parchment: #f7f4ee;    /* cream for sentence surface */
-  --color-gold: #a78244;         /* institutional gold */
-  --color-gold-soft: #d9bf8e;
-  --color-verdict: #0f766e;      /* teal for confirmed */
-  --color-slate-950: #020617;
-}
+@import "./styles/tokens.css";
 
 @layer base {
-  html, body, #root {
+  html,
+  body,
+  #root {
     height: 100%;
   }
+
   body {
-    @apply bg-slate-50 text-slate-900 antialiased font-sans;
+    background-color: var(--surface-sunken);
+    color: var(--content-primary);
+    @apply antialiased font-sans;
     font-feature-settings: "ss01", "cv11";
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
   }
+
+  /* Foco sempre visível — §30 (WCAG 2.2 AA). Só é suprimido para ponteiro,
+     nunca para teclado. */
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+    border-radius: var(--radius-xs);
+  }
+
   ::selection {
-    background: #a78244;
-    color: #fff;
+    background: var(--color-gold-500);
+    color: var(--color-navy-950);
   }
-  .custom-scrollbar::-webkit-scrollbar { width: 10px; height: 10px; }
-  .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
-  .custom-scrollbar::-webkit-scrollbar-thumb { background: rgb(203 213 225 / 0.6); border-radius: 999px; }
-  .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: rgb(148 163 184 / 0.6); }
+
+  /* §30 e §31: quem pediu menos movimento recebe menos movimento. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  .custom-scrollbar::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    background: var(--border-default);
+    border-radius: 999px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: var(--border-strong);
+  }
 }
 
+/**
+ * Compatibilidade com as 17 páginas existentes.
+ * ---------------------------------------------
+ * Estas classes `.ar-*` foram escritas antes do design system e são usadas em
+ * toda a aplicação. Em vez de editar as 17 páginas de uma vez — o que
+ * arriscaria quebrar telas em produção —, elas passam a ser apelidos sobre os
+ * tokens novos.
+ *
+ * Efeito prático: a identidade DECISIUM e o dark mode valem em toda a
+ * aplicação imediatamente, e cada página migra para os componentes do design
+ * system quando for reconstruída, sem pressa e sem regressão.
+ *
+ * Esta camada é transitória. Sai quando a última página for migrada.
+ */
 @layer components {
   .ar-kicker {
-    @apply text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400;
+    font-size: var(--text-legend);
+    @apply font-bold uppercase tracking-[0.2em];
+    color: var(--content-tertiary);
   }
+
   .ar-badge {
-    @apply inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.15em] px-2 py-0.5 rounded-full border;
+    font-size: var(--text-legend);
+    @apply inline-flex items-center gap-1.5 font-semibold uppercase tracking-[0.15em] px-2 py-0.5 rounded-full border;
   }
+
   .ar-surface {
-    @apply bg-white border border-slate-200 rounded-2xl shadow-sm;
+    background-color: var(--surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-sm);
   }
+
   .ar-surface-strong {
-    @apply bg-white border border-slate-200 rounded-2xl shadow-xl shadow-slate-200/50;
+    background-color: var(--surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-lg);
   }
+
   .ar-input {
-    @apply w-full bg-white border border-slate-200 rounded-lg px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:ring-2 focus:ring-[#a78244]/20 focus:border-[#a78244] outline-none transition-all;
+    background-color: var(--surface);
+    border: 1px solid var(--border-default);
+    color: var(--content-primary);
+    border-radius: var(--radius-md);
+    @apply w-full px-4 py-3 outline-none transition-colors;
+    font-size: var(--text-body);
   }
+  .ar-input::placeholder {
+    color: var(--content-tertiary);
+  }
+  .ar-input:focus {
+    border-color: var(--border-accent);
+    box-shadow: 0 0 0 3px rgb(201 162 74 / 0.18);
+  }
+
   .ar-btn-primary {
-    @apply inline-flex items-center gap-2 px-5 py-3 text-sm font-bold rounded-lg bg-[#0b1220] text-white shadow-md hover:bg-[#1b2438] transition-all disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98];
+    background-color: var(--color-navy-900);
+    color: #fff;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+    @apply inline-flex items-center gap-2 px-5 py-3 font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed;
+    font-size: var(--text-body);
   }
+  .ar-btn-primary:hover:not(:disabled) {
+    background-color: var(--color-navy-800);
+  }
+
   .ar-btn-secondary {
-    @apply inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-lg bg-white text-slate-700 border border-slate-200 hover:border-slate-300 hover:bg-slate-50 transition-all disabled:opacity-50 disabled:cursor-not-allowed;
+    background-color: var(--surface);
+    color: var(--content-primary);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    @apply inline-flex items-center gap-2 px-4 py-2.5 font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed;
+    font-size: var(--text-body);
   }
+  .ar-btn-secondary:hover:not(:disabled) {
+    background-color: var(--surface-hover);
+    border-color: var(--border-strong);
+  }
+
   .ar-btn-gold {
-    @apply inline-flex items-center gap-2 px-5 py-3 text-sm font-bold rounded-lg text-white bg-gradient-to-br from-[#a78244] to-[#7f5f2a] shadow-md hover:from-[#b28c4e] hover:to-[#8a6a34] transition-all disabled:opacity-50 disabled:cursor-not-allowed;
+    background-color: var(--color-gold-600);
+    color: #fff;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+    @apply inline-flex items-center gap-2 px-5 py-3 font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed;
+    font-size: var(--text-body);
   }
+  .ar-btn-gold:hover:not(:disabled) {
+    background-color: var(--color-gold-700);
+  }
+
   .ar-btn-ghost {
-    @apply inline-flex items-center gap-2 px-3 py-2 text-sm font-semibold rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors;
+    color: var(--content-secondary);
+    border-radius: var(--radius-md);
+    @apply inline-flex items-center gap-2 px-3 py-2 font-semibold transition-colors;
+    font-size: var(--text-body);
   }
-  .ar-chip-alegacao { @apply bg-sky-50 text-sky-700 border-sky-200; }
-  .ar-chip-prova { @apply bg-emerald-50 text-emerald-700 border-emerald-200; }
-  .ar-chip-inferencia { @apply bg-amber-50 text-amber-700 border-amber-200; }
-  .ar-chip-lacuna { @apply bg-rose-50 text-rose-700 border-rose-200; }
+  .ar-btn-ghost:hover {
+    color: var(--content-primary);
+    background-color: var(--surface-hover);
+  }
+
+  .ar-chip-alegacao {
+    background-color: var(--color-info-100);
+    color: var(--color-info-600);
+    border-color: color-mix(in srgb, var(--color-info-500) 30%, transparent);
+  }
+  .ar-chip-prova {
+    background-color: var(--color-success-100);
+    color: var(--color-success-600);
+    border-color: color-mix(in srgb, var(--color-success-500) 30%, transparent);
+  }
+  .ar-chip-inferencia {
+    background-color: var(--color-warning-100);
+    color: var(--color-warning-600);
+    border-color: color-mix(in srgb, var(--color-warning-500) 30%, transparent);
+  }
+  .ar-chip-lacuna {
+    background-color: var(--color-danger-100);
+    color: var(--color-danger-600);
+    border-color: color-mix(in srgb, var(--color-danger-500) 30%, transparent);
+  }
+
+  /* Superfície de leitura da minuta: papel, com discreta borda dourada. */
   .ar-paper {
-    background: linear-gradient(180deg, #fdfbf6 0%, #f7f2e7 100%);
-    border: 1px solid rgba(167, 130, 68, 0.25);
-    box-shadow: 0 20px 60px -30px rgba(11, 18, 32, 0.35);
+    background: linear-gradient(180deg, var(--color-paper) 0%, var(--color-paper-deep) 100%);
+    border: 1px solid color-mix(in srgb, var(--color-gold-600) 25%, transparent);
+    box-shadow: var(--shadow-xl);
+    color: var(--color-gray-950);
   }
+
   @media print {
-    body { background: #fff !important; }
-    .ar-no-print { display: none !important; }
+    body {
+      background: #fff !important;
+    }
+    .ar-no-print {
+      display: none !important;
+    }
   }
 }
