@@ -29,11 +29,11 @@ export default function PhaseExportPage() {
     <>
       <button type="button" onClick={run} disabled={running} className="ar-btn-secondary">
         {running ? <Spinner /> : <PlayCircle size={14} />}
-        {data ? "Reprocessar" : "Consolidar publicação"}
+        {data ? "Preparar novamente" : "Preparar exportação"}
       </button>
       {data && (
         <button type="button" onClick={regenerate} disabled={regenerating} className="ar-btn-secondary">
-          {regenerating ? <Spinner /> : <RefreshCcw size={14} />} Regenerar
+          {regenerating ? <Spinner /> : <RefreshCcw size={14} />} Gerar outra versão
         </button>
       )}
       {data && (
@@ -46,7 +46,7 @@ export default function PhaseExportPage() {
           disabled={approving}
           className="ar-btn-primary"
         >
-          {approving ? <Spinner /> : <CheckCircle2 size={14} />} Selar publicação <ArrowRight size={14} />
+          {approving ? <Spinner /> : <CheckCircle2 size={14} />} Concluir e ver o relatório <ArrowRight size={14} />
         </button>
       )}
     </>
@@ -59,11 +59,11 @@ export default function PhaseExportPage() {
       {!data ? (
         <EmptyState
           icon={<Printer />}
-          title="Publicação ainda não consolidada"
-          description="A Fase 5 produz ementa, título, palavras-chave e o checklist de publicação para selar o rito."
+          title="A exportação ainda não foi preparada"
+          description="Nesta fase o sistema monta título, ementa, palavras-chave e a lista de conferência final, e disponibiliza os arquivos para download."
           action={
             <button type="button" onClick={run} disabled={running} className="ar-btn-primary">
-              {running ? <Spinner /> : <PlayCircle size={14} />} Consolidar publicação
+              {running ? <Spinner /> : <PlayCircle size={14} />} Preparar exportação
             </button>
           }
         />
@@ -90,29 +90,29 @@ export default function PhaseExportPage() {
           <div className="grid md:grid-cols-3 gap-6">
             <ExportCard
               icon={<FileText size={24} />}
-              title="Minuta Final (DOCX)"
-              desc="Documento Word aberto com estilos do tribunal aplicados."
+              title="Minuta final"
+              desc="Documento editável para abrir no Word e ajustar antes da assinatura."
               href={id ? api.sentenceDocxUrl(id) : "#"}
               btnLabel="Baixar DOCX"
             />
             <ExportCard
               icon={<BookMarked size={24} />}
-              title="Relatório de Auditoria"
-              desc="Parecer analítico com mapa de controvérsia e lastro."
+              title="Relatório da análise"
+              desc="Mapa de controvérsia, lastro probatório e pareceres de cada fase."
               href={id ? api.reportDownloadUrl(id) : "#"}
-              btnLabel="Baixar PDF"
+              btnLabel="Baixar relatório"
             />
             <ExportCard
               icon={<Printer size={24} />}
-              title="Pacote Completo"
-              desc="ZIP contendo parecer, minuta e log de auditoria."
+              title="Minuta em texto simples"
+              desc="A íntegra da minuta sem formatação, para colar em outro sistema."
               href={id ? api.sentenceTxtUrl(id) : "#"}
-              btnLabel="Baixar ZIP"
+              btnLabel="Baixar TXT"
             />
           </div>
 
           <div className="ar-surface p-6">
-            <h3 className="font-bold text-slate-900 mb-3">Checklist de publicação</h3>
+            <h3 className="font-bold text-slate-900 mb-3">Conferência final</h3>
             <ul className="space-y-2">
               {(data.tech?.checklistPublicacao ?? []).map(
                 (item: { item: string; atendido: boolean }, i: number) => (
@@ -153,9 +153,10 @@ export default function PhaseExportPage() {
             <div className="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mb-4">
               <CheckCircle2 size={32} />
             </div>
-            <h3 className="text-xl font-bold text-emerald-900 mb-2">Processo Concluído com Sucesso</h3>
+            <h3 className="text-xl font-bold text-emerald-900 mb-2">Processo concluído</h3>
             <p className="text-emerald-700 max-w-md text-sm leading-relaxed">
-              O pipeline de IA analisou o acervo probatório, elaborou a matriz de decisão, gerou a minuta com DNA redacional e efetuou a blindagem técnica.
+              As cinco fases foram percorridas: análise do processo, linha jurídica, minuta, revisão e exportação. Os
+              documentos acima estão disponíveis para download e continuam sujeitos à conferência do gabinete.
             </p>
           </div>
         </motion.div>

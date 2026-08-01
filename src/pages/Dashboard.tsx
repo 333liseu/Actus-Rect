@@ -52,11 +52,17 @@ export default function DashboardPage() {
   const handleDemo = async () => {
     try {
       const r = await api.seedDemo();
-      pushToast({ tone: "success", title: "Caso demo pronto" });
+      pushToast({ tone: "success", title: "Caso de demonstração pronto" });
       await refreshCases();
       navigate(`/case/${r.caseId}/overview`);
     } catch (e: any) {
-      pushToast({ tone: "error", title: "Falha ao carregar demo", message: e?.message });
+      pushToast({
+        tone: "error",
+        title: "Não foi possível carregar o caso de demonstração",
+        message:
+          e?.message ??
+          "O servidor não respondeu. Os processos já cadastrados não foram afetados; tente novamente em instantes.",
+      });
     }
   };
 
@@ -67,19 +73,29 @@ export default function DashboardPage() {
       await refreshCases();
       navigate(`/case/${copy.id}/overview`);
     } catch (e: any) {
-      pushToast({ tone: "error", title: "Falha ao duplicar", message: e?.message });
+      pushToast({
+        tone: "error",
+        title: "Não foi possível duplicar o processo",
+        message: e?.message ?? "O processo original continua intacto. Tente novamente em instantes.",
+      });
     }
   };
 
   const handleDelete = async (c: CaseRecord) => {
-    const ok = window.confirm(`Remover o processo ${c.processNumber}? Esta ação não pode ser desfeita.`);
+    const ok = window.confirm(
+      `Remover o processo ${c.processNumber}? As análises, a minuta e o histórico de conversa serão apagados junto, sem possibilidade de recuperação.`,
+    );
     if (!ok) return;
     try {
       await api.deleteCase(c.id);
       pushToast({ tone: "success", title: "Processo removido" });
       await refreshCases();
     } catch (e: any) {
-      pushToast({ tone: "error", title: "Falha ao remover", message: e?.message });
+      pushToast({
+        tone: "error",
+        title: "Não foi possível remover o processo",
+        message: e?.message ?? "O processo continua no acervo. Tente novamente em instantes.",
+      });
     }
   };
 
@@ -89,15 +105,15 @@ export default function DashboardPage() {
         <div>
           <p className="ar-kicker">Painel institucional</p>
           <h1 className="text-3xl md:text-4xl font-serif font-black text-slate-900 tracking-tight mt-2">
-            Processos em auditoria
+            Processos em análise
           </h1>
           <p className="text-slate-500 mt-2 max-w-xl">
-            Monitore cada processo do acervo, o estágio do pipeline e o veredito da blindagem técnica.
+            Acompanhe cada processo do acervo, a etapa em que ele está e o risco apontado na revisão.
           </p>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
           <button type="button" onClick={handleDemo} className="ar-btn-secondary">
-            <Cpu size={14} /> Caso demo
+            <Cpu size={14} /> Caso de demonstração
           </button>
           <button type="button" onClick={() => navigate("/case/new")} className="ar-btn-primary">
             <Plus size={14} /> Novo processo
@@ -110,8 +126,8 @@ export default function DashboardPage() {
         <StatCard label="Em análise" value={cases.filter((c) => c.status !== "completed").length} icon={<Activity size={14} />} />
         <StatCard label="Concluídos" value={cases.filter((c) => c.status === "completed").length} icon={<Layers size={14} />} />
         <StatCard
-          label="Motor"
-          value={status?.aiEnabled ? "Gemini" : "Contingência"}
+          label="Motor de análise"
+          value={status?.aiEnabled ? "Ativo" : "Indisponível"}
           icon={<Cpu size={14} />}
           tone={status?.aiEnabled ? "emerald" : "amber"}
         />
@@ -138,15 +154,15 @@ export default function DashboardPage() {
         </div>
 
         {loadingCases ? (
-          <LoadingBlock label="Carregando processos" />
+          <LoadingBlock label="Carregando os processos" />
         ) : filtered.length === 0 ? (
           <EmptyState
             icon={<FolderOpen />}
-            title={cases.length === 0 ? "Nenhum processo no acervo" : "Nenhum processo corresponde ao filtro"}
+            title={cases.length === 0 ? "O acervo ainda está vazio" : "Nenhum processo corresponde ao filtro"}
             description={
               cases.length === 0
-                ? "Crie um novo processo ou carregue o caso demo para explorar o pipeline."
-                : "Ajuste o filtro ou limpe a busca para visualizar todos os processos."
+                ? "Cadastre um processo para começar, ou carregue o caso de demonstração se quiser percorrer as cinco etapas antes de usar autos reais."
+                : "Nenhum processo atende à busca e ao filtro atuais. Limpe a busca ou volte para “Todos”."
             }
             action={
               cases.length === 0 ? (
@@ -155,7 +171,7 @@ export default function DashboardPage() {
                     <Plus size={14} /> Novo processo
                   </button>
                   <button type="button" onClick={handleDemo} className="ar-btn-secondary">
-                    <Cpu size={14} /> Caso demo
+                    <Cpu size={14} /> Caso de demonstração
                   </button>
                 </div>
               ) : null

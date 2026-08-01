@@ -33,7 +33,14 @@ export default function CopilotChatPage() {
         const list = await api.listChat(id);
         if (!cancelled) setMessages(list);
       } catch (e: any) {
-        if (!cancelled) pushToast({ tone: "error", title: "Falha ao carregar chat", message: e?.message });
+        if (!cancelled)
+          pushToast({
+            tone: "error",
+            title: "Não foi possível carregar o histórico",
+            message:
+              e?.message ??
+              "As mensagens anteriores não foram apagadas. Recarregue a página para tentar de novo.",
+          });
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -69,12 +76,16 @@ export default function CopilotChatPage() {
       if (res.usedFallback) {
         pushToast({
           tone: "warning",
-          title: "Copiloto em contingência",
-          message: "Resposta gerada sem o motor de IA.",
+          title: "Resposta gerada sem o motor de análise",
+          message: "O conteúdo abaixo vem da rotina determinística e pode não cobrir todo o processo. Confira antes de usar.",
         });
       }
     } catch (e: any) {
-      pushToast({ tone: "error", title: "Copiloto indisponível", message: e?.message });
+      pushToast({
+        tone: "error",
+        title: "O copiloto não respondeu",
+        message: e?.message ?? "Sua pergunta não foi registrada. Tente novamente em instantes.",
+      });
       setMessages((prev) => prev.filter((m) => !m.id.startsWith("tmp-")));
     } finally {
       setSending(false);
@@ -83,14 +94,18 @@ export default function CopilotChatPage() {
 
   async function clear() {
     if (!id) return;
-    const ok = window.confirm("Limpar histórico do copiloto?");
+    const ok = window.confirm("Apagar todo o histórico de conversa deste processo? As mensagens não poderão ser recuperadas.");
     if (!ok) return;
     try {
       await api.clearChat(id);
       setMessages([]);
-      pushToast({ tone: "success", title: "Histórico limpo" });
+      pushToast({ tone: "success", title: "Histórico apagado" });
     } catch (e: any) {
-      pushToast({ tone: "error", title: "Falha ao limpar", message: e?.message });
+      pushToast({
+        tone: "error",
+        title: "Não foi possível apagar o histórico",
+        message: e?.message ?? "As mensagens continuam salvas. Tente novamente em instantes.",
+      });
     }
   }
 
@@ -102,8 +117,8 @@ export default function CopilotChatPage() {
             <MessageSquare size={18} />
           </div>
           <div>
-            <p className="ar-kicker">Chat contextual</p>
-            <h2 className="text-xl font-serif font-black text-slate-900 tracking-tight">Copiloto Actus Rect</h2>
+            <p className="ar-kicker">Conversa sobre o processo</p>
+            <h2 className="text-xl font-serif font-black text-slate-900 tracking-tight">Copiloto DECISIUM</h2>
           </div>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
@@ -111,9 +126,9 @@ export default function CopilotChatPage() {
             value={focusedPhase ?? ""}
             onChange={(e) => setFocusedPhase(e.target.value ? Number(e.target.value) : null)}
             className="ar-input text-sm"
-            title="Foco em fase"
+            title="Restringir a conversa a uma fase"
           >
-            <option value="">Sem fase específica</option>
+            <option value="">Todas as fases</option>
             {PHASES.map((p) => (
               <option key={p.number} value={p.number}>
                 {p.subtitle} · {p.label}
@@ -130,7 +145,7 @@ export default function CopilotChatPage() {
         <div className="w-full max-w-3xl flex flex-col gap-6">
           {loading ? (
             <div className="flex items-center gap-2 text-slate-500 text-sm">
-              <Spinner /> Carregando histórico
+              <Spinner /> Carregando o histórico
             </div>
           ) : messages.length === 0 ? (
             <div className="my-auto space-y-6">
@@ -138,9 +153,10 @@ export default function CopilotChatPage() {
                 <div className="inline-flex w-14 h-14 rounded-2xl bg-[#0b1220] text-white items-center justify-center">
                   <MessageSquare size={22} />
                 </div>
-                <h3 className="mt-4 text-lg font-serif font-bold text-slate-900">Converse com o copiloto</h3>
+                <h3 className="mt-4 text-lg font-serif font-bold text-slate-900">Ainda não há conversa neste processo</h3>
                 <p className="text-sm text-slate-500 mt-1">
-                  O copiloto enxerga toda a auditoria, minuta e blindagem do caso ativo.
+                  O copiloto enxerga a análise, a minuta e a revisão deste processo. Pergunte em linguagem corrente ou
+                  comece por uma das sugestões abaixo.
                 </p>
               </div>
               <div className="grid md:grid-cols-2 gap-2">
@@ -185,7 +201,7 @@ export default function CopilotChatPage() {
             placeholder={
               focusedPhase
                 ? `Pergunte sobre a Fase ${focusedPhase}…`
-                : "Pergunte sobre as provas, lacunas ou resuma…"
+                : "Pergunte sobre as provas, as lacunas ou peça um resumo…"
             }
             className="w-full bg-slate-50 border border-slate-300 rounded-xl pl-5 pr-14 py-4 text-sm outline-none focus:border-slate-400 focus:bg-white transition-all shadow-inner"
           />

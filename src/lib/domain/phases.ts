@@ -1,5 +1,9 @@
 /**
- * Actus Rect - Phase metadata (labels, colors, routes).
+ * DECISIUM — metadados das etapas (rótulos, cores, rotas).
+ *
+ * Ponte de vocabulário: o backend continua falando "fases 1 a 5" e as rotas
+ * seguem inalteradas. Só o que o usuário lê foi reescrito em linguagem de
+ * produto. Não renomeie `number` nem `routeSegment` — são contrato.
  */
 
 export interface PhaseMeta {
@@ -14,41 +18,41 @@ export interface PhaseMeta {
 export const PHASES: PhaseMeta[] = [
   {
     number: 1,
-    label: "Auditoria Probatória",
+    label: "Análise do processo",
     subtitle: "Fase 1",
-    tagline: "Extração e ancoragem documental",
+    tagline: "Separa o que está provado do que foi apenas alegado",
     tone: "emerald",
     routeSegment: "",
   },
   {
     number: 2,
-    label: "Matriz da Decisão",
+    label: "Linha jurídica",
     subtitle: "Fase 2",
-    tagline: "Estruturação lógica do mérito",
+    tagline: "Organiza preliminares, mérito e o dispositivo proposto",
     tone: "blue",
     routeSegment: "matrix",
   },
   {
     number: 3,
-    label: "Redação da Minuta",
+    label: "Minuta",
     subtitle: "Fase 3",
-    tagline: "Sentença base com DNA institucional",
+    tagline: "Redige a sentença base a partir do que ficou comprovado",
     tone: "gold",
     routeSegment: "draft",
   },
   {
     number: 4,
-    label: "Blindagem Técnica",
+    label: "Revisão",
     subtitle: "Fase 4",
-    tagline: "Omissões, contradições e risco recursal",
+    tagline: "Aponta omissões, contradições e risco de reforma",
     tone: "ink",
     routeSegment: "shield",
   },
   {
     number: 5,
-    label: "Publicação",
+    label: "Exportação",
     subtitle: "Fase 5",
-    tagline: "Exportação e ritos finais",
+    tagline: "Ementa, título e conferência final dos documentos",
     tone: "violet",
     routeSegment: "export",
   },

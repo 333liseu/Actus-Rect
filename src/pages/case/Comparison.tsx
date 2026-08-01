@@ -12,6 +12,8 @@ interface ComparisonResult {
   veredito: "CONVERGENTE" | "DIVERGENTE_PARCIAL" | "DIVERGENTE";
   scoreConvergencia: number;
   convergencias: Array<{ tema: string; observacao: string }>;
+  // `minutaActus` é o nome do campo devolvido pelo backend em `resultJson`.
+  // Preservado por ser contrato — só o rótulo exibido mudou para DECISIUM.
   divergencias: Array<{ tema: string; minutaActus: string; sentencaPublicada: string; gravidade: "baixa" | "media" | "alta" }>;
   recomendacao: string;
   usedFallback?: boolean;
@@ -35,7 +37,13 @@ export default function ComparisonPage() {
         setComparisons(list);
         if (list.length) setCurrent(list[0]);
       })
-      .catch((e) => pushToast({ tone: "error", title: "Falha ao carregar comparações", message: e?.message }));
+      .catch((e) =>
+        pushToast({
+          tone: "error",
+          title: "Não foi possível carregar as comparações salvas",
+          message: e?.message ?? "Nada foi perdido. Recarregue a página para tentar de novo.",
+        }),
+      );
   }, [id, pushToast]);
 
   useEffect(() => {
@@ -45,7 +53,11 @@ export default function ComparisonPage() {
 
   async function run() {
     if (!textA.trim() || !textB.trim()) {
-      pushToast({ tone: "warning", title: "Preencha os dois textos" });
+      pushToast({
+        tone: "warning",
+        title: "Informe os dois textos",
+        message: "A comparação precisa da minuta de um lado e da sentença publicada do outro.",
+      });
       return;
     }
     setRunning(true);
@@ -53,9 +65,13 @@ export default function ComparisonPage() {
       const record = await api.compareSentences(textA, textB, id);
       setComparisons((prev) => [record, ...prev]);
       setCurrent(record);
-      pushToast({ tone: "success", title: "Comparação processada" });
+      pushToast({ tone: "success", title: "Comparação concluída" });
     } catch (e: any) {
-      pushToast({ tone: "error", title: "Falha na comparação", message: e?.message });
+      pushToast({
+        tone: "error",
+        title: "Não foi possível comparar os textos",
+        message: e?.message ?? "Os textos digitados continuam na tela. Tente novamente em instantes.",
+      });
     } finally {
       setRunning(false);
     }
@@ -68,7 +84,11 @@ export default function ComparisonPage() {
       if (current?.id === recId) setCurrent(null);
       pushToast({ tone: "success", title: "Comparação removida" });
     } catch (e: any) {
-      pushToast({ tone: "error", title: "Falha ao remover", message: e?.message });
+      pushToast({
+        tone: "error",
+        title: "Não foi possível remover a comparação",
+        message: e?.message ?? "Ela continua no histórico. Tente novamente em instantes.",
+      });
     }
   }
 
@@ -81,18 +101,18 @@ export default function ComparisonPage() {
           <GitCompareArrows size={20} />
         </div>
         <div>
-          <p className="ar-kicker">Auditoria comparativa</p>
+          <p className="ar-kicker">Comparação de textos</p>
           <h2 className="text-2xl md:text-3xl font-serif font-black text-slate-900 tracking-tight">
-            Minuta Actus × Sentença publicada
+            Minuta do DECISIUM × sentença publicada
           </h2>
           <p className="text-sm text-slate-500 mt-1">
-            Confronte convergências e divergências técnicas entre dois textos de sentença.
+            Confronte dois textos de sentença e veja onde eles convergem e onde divergem.
           </p>
         </div>
       </header>
 
       <div className="grid md:grid-cols-2 gap-4">
-        <TextBox label="Minuta Actus Rect (A)" value={textA} onChange={setTextA} />
+        <TextBox label="Minuta do DECISIUM (A)" value={textA} onChange={setTextA} />
         <TextBox label="Sentença publicada (B)" value={textB} onChange={setTextB} />
       </div>
 
@@ -130,7 +150,7 @@ export default function ComparisonPage() {
             <div className="ar-surface p-6">
               <h3 className="font-bold text-slate-900 mb-3">Convergências</h3>
               {result.convergencias.length === 0 ? (
-                <p className="text-sm text-slate-500">Nenhuma convergência identificada.</p>
+                <p className="text-sm text-slate-500">Os dois textos não coincidem em nenhum ponto relevante.</p>
               ) : (
                 <ul className="space-y-3">
                   {result.convergencias.map((c, i) => (
@@ -146,7 +166,7 @@ export default function ComparisonPage() {
             <div className="ar-surface p-6">
               <h3 className="font-bold text-slate-900 mb-3">Divergências</h3>
               {result.divergencias.length === 0 ? (
-                <p className="text-sm text-slate-500">Nenhuma divergência relevante.</p>
+                <p className="text-sm text-slate-500">Nenhuma divergência relevante entre os dois textos.</p>
               ) : (
                 <ul className="space-y-3">
                   {result.divergencias.map((d, i) => (
@@ -178,8 +198,8 @@ export default function ComparisonPage() {
       ) : (
         <EmptyState
           icon={<GitCompareArrows />}
-          title="Nenhuma comparação ativa"
-          description="Cole a minuta Actus de um lado e a sentença publicada do outro para iniciar."
+          title="Nenhuma comparação selecionada"
+          description="Cole a minuta do DECISIUM em um campo e a sentença publicada no outro. O resultado mostra os pontos em que os dois textos concordam e aqueles em que se afastam."
         />
       )}
 

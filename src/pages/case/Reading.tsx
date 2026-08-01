@@ -441,7 +441,7 @@ function getCounts(kind: string): PieceCounts {
 const NOTE_TAGS = [
   { key: "atencao", label: "Atenção", color: "amber" },
   { key: "duvida", label: "Dúvida", color: "blue" },
-  { key: "ponto-prova", label: "Ponto p/ prova", color: "emerald" },
+  { key: "ponto-prova", label: "Ponto de prova", color: "emerald" },
   { key: "ponto-saneamento", label: "Saneamento", color: "violet" },
   { key: "ponto-sentenca", label: "Sentença", color: "rose" },
 ];
@@ -873,7 +873,7 @@ export default function ReadingPage() {
                   </>
                 ) : (
                   <>
-                    <ArrowRight size={13} /> Enviar achado p/ consolidação
+                    <ArrowRight size={13} /> Enviar achado para a consolidação
                   </>
                 )}
               </button>
@@ -921,7 +921,7 @@ export default function ReadingPage() {
                   }`}
                 >
                   <span className="block">Ouvir análise</span>
-                  <span className="block text-[9px] font-normal text-slate-400 mt-0.5">briefing do gabinete</span>
+                  <span className="block text-[9px] font-normal text-slate-400 mt-0.5">resumo para o gabinete</span>
                 </button>
               </div>
               <div className="bg-slate-950 rounded-xl p-4 text-white relative overflow-hidden">
@@ -929,7 +929,7 @@ export default function ReadingPage() {
                 <div className="flex items-center justify-between mb-3 relative">
                   <div>
                     <p className="text-[9px] font-bold uppercase tracking-widest text-slate-400">
-                      {audioMode === "texto" ? "Conteúdo integral" : "Briefing analítico"}
+                      {audioMode === "texto" ? "Conteúdo integral" : "Resumo analítico"}
                     </p>
                     <p className="text-xs font-bold text-white mt-0.5">
                       {piece.tipo} — {audioMode === "texto" ? "leitura linear" : "resumo oral"}

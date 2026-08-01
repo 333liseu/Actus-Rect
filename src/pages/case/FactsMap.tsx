@@ -178,7 +178,7 @@ export default function FactsMapPage() {
             onClick={() => navigate(`/case/${id}`)}
             className="flex items-center gap-2 px-5 py-2.5 text-xs font-black text-white bg-slate-900 rounded-lg hover:bg-slate-800 shadow-md uppercase tracking-wider"
           >
-            Enviar p/ controvérsia <ArrowRight size={14} />
+            Enviar para a análise <ArrowRight size={14} />
           </button>
         </div>
       </div>
@@ -345,7 +345,7 @@ export default function FactsMapPage() {
                 <div className="px-5 py-4 border-b border-slate-100">
                   <div className="flex items-center gap-2 mb-2">
                     <span className="px-2 py-0.5 bg-slate-900 text-white text-[9px] font-black uppercase tracking-widest rounded">
-                      Drill-down
+                      Detalhe
                     </span>
                     <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Fato selecionado</span>
                   </div>
@@ -405,7 +405,7 @@ export default function FactsMapPage() {
                       </button>
                     ) : (
                       <div className="p-3 bg-slate-50 border border-dashed border-slate-300 rounded-lg text-[11px] text-slate-500 italic">
-                        Nenhuma prova documental associada.
+                        Nenhum documento sustenta este fato até o momento.
                       </div>
                     )}
                   </SectionBlock>
@@ -462,7 +462,7 @@ export default function FactsMapPage() {
                     onClick={() => navigate(`/case/${id}/matrix`)}
                     className="w-full flex items-center justify-center gap-2 px-3 py-2.5 bg-slate-900 text-white rounded-lg text-[11px] font-black uppercase tracking-widest hover:bg-slate-800"
                   >
-                    Enviar p/ matriz da decisão <ArrowRight size={12} />
+                    Enviar para a linha jurídica <ArrowRight size={12} />
                   </button>
                 </div>
               </>

@@ -89,11 +89,17 @@ export default function NewCasePage() {
       pushToast({
         tone: "success",
         title: "Processo cadastrado",
-        message: "Você pode iniciar o pipeline de auditoria agora.",
+        message: "Já é possível iniciar a análise do processo.",
       });
       navigate(`/case/${created.id}/overview`);
     } catch (e: any) {
-      pushToast({ tone: "error", title: "Falha ao criar processo", message: e?.message });
+      pushToast({
+        tone: "error",
+        title: "Não foi possível cadastrar o processo",
+        message:
+          e?.message ??
+          "Nada foi gravado. Confira os dados informados e tente novamente; se persistir, verifique se o servidor está no ar.",
+      });
     } finally {
       setLoading(false);
     }
@@ -102,12 +108,12 @@ export default function NewCasePage() {
   return (
     <div className="p-8 max-w-4xl mx-auto">
       <div className="mb-8">
-        <p className="ar-kicker">Intake institucional</p>
+        <p className="ar-kicker">Cadastro de processo</p>
         <h1 className="text-3xl md:text-4xl font-serif font-black text-slate-900 tracking-tight mt-2">
           Novo processo
         </h1>
         <p className="text-slate-500 mt-2 max-w-2xl">
-          Registre o processo, indique o acervo documental e escolha o modo de execução. O pipeline inicia na Fase 1 — Auditoria Probatória.
+          Registre os dados do processo, relacione os documentos e escolha o modo de trabalho. O percurso começa pela Fase 1 — Análise do processo.
         </p>
       </div>
 
@@ -149,34 +155,35 @@ export default function NewCasePage() {
         </section>
 
         <section className="ar-surface p-6 space-y-4">
-          <Legend icon={<Zap size={16} />} title="Modo de execução" />
+          <Legend icon={<Zap size={16} />} title="Modo de trabalho" />
           <div className="grid md:grid-cols-2 gap-4">
             <ModeCard
               selected={mode === "automatic"}
               onClick={() => setValue("mode", "automatic", { shouldDirty: true })}
               title="Automático"
-              description="O Actus Rect executa as 5 fases em sequência e apresenta o relatório consolidado."
+              description="O DECISIUM percorre as cinco etapas em sequência e entrega o relatório consolidado ao final."
             />
             <ModeCard
               selected={mode === "copilot"}
               onClick={() => setValue("mode", "copilot", { shouldDirty: true })}
               title="Copilotado"
-              description="Fase a fase, com checkpoint humano, chat contextual e aprovação antes de avançar."
+              description="Uma etapa por vez, com conferência do gabinete e aprovação antes de avançar para a seguinte."
             />
           </div>
         </section>
 
         <section className="ar-surface p-6 space-y-4">
-          <Legend icon={<FilePlus2 size={16} />} title="Acervo documental" />
+          <Legend icon={<FilePlus2 size={16} />} title="Documentos do processo" />
           <p className="text-sm text-slate-500">
-            Declare os arquivos do processo (autos, contrato, comprovantes, sentença publicada). O upload binário pode
-            ser vinculado posteriormente no workspace do caso.
+            Relacione os arquivos que compõem o processo — autos, contrato, comprovantes, sentença publicada. Nesta
+            etapa fica registrado apenas o nome e o tipo de cada um; os arquivos em si podem ser anexados depois, na
+            página do processo.
           </p>
 
           <label className="flex flex-col items-center justify-center gap-3 border-2 border-dashed border-slate-200 rounded-xl p-8 text-center cursor-pointer hover:border-[#a78244] transition-colors bg-slate-50/50">
             <Upload size={22} className="text-slate-400" />
-            <span className="text-sm font-semibold text-slate-700">Selecione os arquivos do acervo</span>
-            <span className="text-xs text-slate-500">PDF, DOCX, XLSX, imagens — registrados como manifesto do caso.</span>
+            <span className="text-sm font-semibold text-slate-700">Selecione os arquivos do processo</span>
+            <span className="text-xs text-slate-500">PDF, DOCX, XLSX e imagens. Cada arquivo entra na relação de documentos do processo.</span>
             <input type="file" multiple onChange={handleFilePick} className="hidden" />
           </label>
 
@@ -218,7 +225,7 @@ export default function NewCasePage() {
           </button>
           <button type="submit" disabled={loading} className="ar-btn-primary">
             {loading ? <Spinner /> : <Upload size={14} />}
-            {loading ? "Cadastrando…" : "Cadastrar e abrir workspace"}
+            {loading ? "Cadastrando…" : "Cadastrar e abrir o processo"}
             <ArrowRight size={14} />
           </button>
         </div>

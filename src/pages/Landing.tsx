@@ -28,13 +28,15 @@ export default function LandingPage() {
     setDemoLoading(true);
     try {
       const data = await api.seedDemo();
-      pushToast({ tone: "success", title: "Caso demo carregado", message: "Abrindo workspace…" });
+      pushToast({ tone: "success", title: "Caso de demonstração carregado", message: "Abrindo o processo…" });
       navigate(`/case/${data.caseId}/overview`);
     } catch (err: any) {
       pushToast({
         tone: "error",
-        title: "Não foi possível carregar o caso demo",
-        message: err?.message ?? "Tente novamente.",
+        title: "Não foi possível carregar o caso de demonstração",
+        message:
+          err?.message ??
+          "O servidor não respondeu. Verifique se o serviço está no ar e tente novamente; nada foi gravado.",
       });
     } finally {
       setDemoLoading(false);
@@ -66,7 +68,7 @@ export default function LandingPage() {
             O rito correto, comprovado documento por documento.
           </h1>
           <p className="text-lg md:text-xl text-slate-500 max-w-2xl mx-auto leading-relaxed">
-            O Actus Rect audita o acervo, separa fato provado de alegação, estrutura a matriz decisória e entrega minuta pronta para revisão. Sem similaridade, sem alucinação, sem atalhos.
+            O DECISIUM lê os autos, separa fato provado de alegação, organiza a linha jurídica e entrega uma minuta pronta para revisão. Cada afirmação fica vinculada ao documento que a sustenta, e a decisão continua sendo do juízo.
           </p>
         </div>
 
@@ -75,7 +77,8 @@ export default function LandingPage() {
             <FileSearch size={16} /> Iniciar novo processo <ArrowRight size={16} />
           </button>
           <button type="button" onClick={handleDemo} disabled={demoLoading} className="ar-btn-secondary">
-            <Cpu size={16} className={demoLoading ? "animate-spin" : ""} /> {demoLoading ? "Carregando demo…" : "Abrir caso demo"}
+            <Cpu size={16} className={demoLoading ? "animate-spin" : ""} />{" "}
+            {demoLoading ? "Carregando…" : "Abrir caso de demonstração"}
           </button>
           <button type="button" onClick={() => navigate("/dashboard")} className="ar-btn-ghost">
             <BookMarked size={14} /> Ir para o painel
@@ -84,14 +87,26 @@ export default function LandingPage() {
 
         <p className="text-xs text-slate-400 uppercase tracking-[0.2em]">
           {status?.aiEnabled
-            ? `Motor Gemini ${status.model} ativo`
-            : "Motor Gemini em contingência — configure GEMINI_API_KEY em .env"}
+            ? `Motor de análise ativo · modelo ${status.model}`
+            : "Motor de análise indisponível — configure GEMINI_API_KEY no arquivo .env"}
         </p>
 
         <div className="grid md:grid-cols-3 gap-4 pt-8">
-          <FeatureCard icon={<ShieldCheck size={18} />} title="Truth Checker" text="Toda afirmação factual é ancorada ao documento de origem. Sem lastro, o sistema recusa." />
-          <FeatureCard icon={<Workflow size={18} />} title="Pipeline em 5 fases" text="Auditoria, matriz, redação, blindagem e publicação — com checkpoint humano entre cada etapa." />
-          <FeatureCard icon={<Scale size={18} />} title="DNA institucional" text="Minuta redigida em linguagem forense brasileira, pronta para revisão do gabinete." />
+          <FeatureCard
+            icon={<ShieldCheck size={18} />}
+            title="Verificação de lastro"
+            text="Toda afirmação de fato aponta para o documento que a sustenta. Sem lastro, o sistema registra a lacuna em vez de preencher."
+          />
+          <FeatureCard
+            icon={<Workflow size={18} />}
+            title="Cinco etapas, cinco conferências"
+            text="Análise do processo, linha jurídica, minuta, revisão e exportação — nenhuma avança sem aprovação do gabinete."
+          />
+          <FeatureCard
+            icon={<Scale size={18} />}
+            title="Redação institucional"
+            text="A minuta sai em linguagem forense brasileira, no formato que o gabinete já usa, pronta para ajuste."
+          />
         </div>
       </motion.div>
     </div>

@@ -200,7 +200,7 @@ export default function ConsolidationPage() {
               onClick={() => navigate(`/case/${id}`)}
               className="flex items-center gap-2 px-5 py-2.5 text-xs font-black text-white bg-slate-900 rounded-lg hover:bg-slate-800 transition-all shadow-md uppercase tracking-wider"
             >
-              Prosseguir p/ controvérsia <ArrowRight size={14} />
+              Prosseguir para a análise <ArrowRight size={14} />
             </button>
           </div>
         </div>
@@ -278,7 +278,7 @@ export default function ConsolidationPage() {
           <KPI label="Achados consolidados" value={findingsTotal} color="blue" />
           <KPI label="Lacunas identificadas" value={gaps.length} color="amber" />
           <KPI label="Contradições relevantes" value="2" color="rose" />
-          <KPI label="Próxima ação sugerida" value="Controvérsia" color="violet" />
+          <KPI label="Próxima ação sugerida" value="Análise" color="violet" />
         </div>
       </div>
 
@@ -457,14 +457,14 @@ export default function ConsolidationPage() {
             <ActionItem
               icon={<ShieldCheck size={14} />}
               title="Abrir Mapa de Fatos e Provas"
-              hint="Visão auditável de fato × prova"
+              hint="Cada fato ao lado da prova que o sustenta"
               onClick={() => navigate(`/case/${id}/factsmap`)}
               primary
             />
             <ActionItem
               icon={<CheckCircle size={14} />}
-              title="Prosseguir p/ controvérsia"
-              hint="Iniciar Fase 1 — Auditoria (RAG)"
+              title="Prosseguir para a análise"
+              hint="Inicia a Fase 1 — Análise do processo"
               onClick={() => navigate(`/case/${id}`)}
             />
             <ActionItem

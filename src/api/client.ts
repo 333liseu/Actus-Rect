@@ -1,8 +1,11 @@
 /**
- * Actus Rect - Frontend API client.
+ * DECISIUM — cliente de API do front-end.
  *
- * Thin wrapper around fetch that always talks to /api/*. All AI work is done
- * on the server — the frontend never sees the Gemini key.
+ * Camada fina sobre o fetch, sempre contra /api/*. Todo o trabalho de IA
+ * acontece no servidor: o front-end nunca vê a chave do Gemini.
+ *
+ * As rotas, os nomes de campo e os formatos abaixo são contrato com o backend
+ * e não acompanham a mudança de marca — só o texto visível ao usuário mudou.
  */
 
 export interface ApiError {
@@ -19,7 +22,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     ...init,
   });
   if (!res.ok) {
-    let message = `Request failed (${res.status})`;
+    let message = `O servidor recusou a solicitação (código ${res.status}). Tente novamente em instantes.`;
     try {
       const data = await res.json();
       message = data?.error ?? message;

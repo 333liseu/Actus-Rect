@@ -1,13 +1,44 @@
 <!doctype html>
-<html lang="en">
+<html lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>My Google AI Studio App</title>
+
+    <title>DECISIUM — Inteligência para Decisões Judiciais</title>
+    <meta
+      name="description"
+      content="Plataforma de apoio decisório assistido para gabinetes judiciais: análise de processos, busca de modelos do próprio magistrado e geração de minutas rastreáveis."
+    />
+    <meta name="theme-color" content="#0A1B31" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#071426" media="(prefers-color-scheme: dark)" />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/favicon.svg" />
+
+    <script>
+      /**
+       * Tema aplicado antes da primeira pintura.
+       *
+       * Sem isto, quem escolheu o modo escuro veria um lampejo branco a cada
+       * carregamento. O script é pequeno e síncrono de propósito: precisa rodar
+       * antes de o React montar.
+       */
+      (function () {
+        try {
+          var escolha = localStorage.getItem("decisium.tema") || "sistema";
+          var escuro =
+            escolha === "escuro" ||
+            (escolha === "sistema" &&
+              window.matchMedia("(prefers-color-scheme: dark)").matches);
+          document.documentElement.classList.toggle("dark", escuro);
+        } catch (e) {
+          /* localStorage bloqueado: segue no tema claro */
+        }
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
-

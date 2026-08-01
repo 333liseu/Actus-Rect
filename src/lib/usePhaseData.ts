@@ -73,15 +73,23 @@ export function usePhaseData(caseId: string | undefined, phase: number) {
       if (parsed?.usedFallback) {
         pushToast({
           tone: "warning",
-          title: `Fase ${phase} em contingência`,
-          message: "A saída foi gerada sem o motor de IA. Revise antes de aprovar.",
+          title: "Conteúdo de demonstração",
+          message:
+            "Esta etapa foi preenchida com um exemplo, porque não há provedor de IA " +
+            "configurado. Não use como análise deste processo.",
         });
       } else {
-        pushToast({ tone: "success", title: `Fase ${phase} processada` });
+        pushToast({ tone: "success", title: "Etapa concluída" });
       }
       return fresh ?? activeCase;
     } catch (e: any) {
-      pushToast({ tone: "error", title: `Falha ao rodar fase ${phase}`, message: e?.message });
+      pushToast({
+        tone: "error",
+        title: "Não foi possível concluir esta etapa",
+        message: e?.message
+          ? `${e.message} O processo continua como estava; nada foi alterado.`
+          : "O processo continua como estava. Tente novamente em instantes.",
+      });
       return null;
     } finally {
       setRunning(false);

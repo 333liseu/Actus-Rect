@@ -40,18 +40,18 @@ export default function PhaseDraftPage() {
     <>
       <button type="button" onClick={run} disabled={running} className="ar-btn-secondary">
         {running ? <Spinner /> : <PlayCircle size={14} />}
-        {data ? "Reprocessar" : "Redigir minuta"}
+        {data ? "Redigir novamente" : "Redigir minuta"}
       </button>
       {data && (
         <>
           <button type="button" onClick={regenerate} disabled={regenerating} className="ar-btn-secondary">
-            {regenerating ? <Spinner /> : <RefreshCcw size={14} />} Regenerar
+            {regenerating ? <Spinner /> : <RefreshCcw size={14} />} Gerar outra versão
           </button>
           <button
             type="button"
             onClick={() => {
               navigator.clipboard.writeText(draft || "");
-              pushToast({ tone: "success", title: "Minuta copiada" });
+              pushToast({ tone: "success", title: "Minuta copiada", message: "O texto está na área de transferência." });
             }}
             className="ar-btn-secondary"
           >
@@ -73,7 +73,7 @@ export default function PhaseDraftPage() {
             disabled={approving}
             className="ar-btn-primary"
           >
-            {approving ? <Spinner /> : <CheckCircle2 size={14} />} Aprovar e blindar <ArrowRight size={14} />
+            {approving ? <Spinner /> : <CheckCircle2 size={14} />} Aprovar e revisar <ArrowRight size={14} />
           </button>
         </>
       )}
@@ -107,8 +107,8 @@ export default function PhaseDraftPage() {
         {!data ? (
           <EmptyState
             icon={<FileText />}
-            title="Minuta ainda não redigida"
-            description="A Fase 3 redige a sentença base com aderência estrita ao lastro comprovado nas fases anteriores."
+            title="A minuta ainda não foi redigida"
+            description="Nesta fase o sistema redige a sentença base seguindo a linha jurídica aprovada e limitada ao que ficou comprovado. O texto vem editável e nada é publicado sem revisão."
             action={
               <button type="button" onClick={run} disabled={running} className="ar-btn-primary">
                 {running ? <Spinner /> : <PlayCircle size={14} />} Redigir minuta
@@ -127,11 +127,11 @@ export default function PhaseDraftPage() {
               <span className="w-3 h-3 rounded-full bg-emerald-400" />
               <span className="flex-1" />
               <span className="text-[10px] uppercase tracking-[0.2em] text-[#7f5f2a] font-bold">
-                Minuta institucional — sujeita à revisão humana
+                Minuta institucional — sujeita à revisão do gabinete
               </span>
               <span className="flex-1 flex justify-end">
                 {data.usedFallback && (
-                  <span className="ar-badge bg-amber-100 text-amber-800 border-amber-200">Contingência</span>
+                  <span className="ar-badge bg-amber-100 text-amber-800 border-amber-200">Gerada sem o motor</span>
                 )}
               </span>
             </div>

@@ -32,7 +32,7 @@ export default function WorkspacePage() {
   if (!activeCase || activeCase.id !== id) {
     return (
       <div className="p-12">
-        <EmptyState icon={<FolderOpen />} title="Carregando caso" />
+        <EmptyState icon={<FolderOpen />} title="Carregando o processo" />
       </div>
     );
   }
@@ -47,14 +47,20 @@ export default function WorkspacePage() {
       const anyFallback = r.outputs.some((o) => o.usedFallback);
       pushToast({
         tone: anyFallback ? "warning" : "success",
-        title: anyFallback ? "Pipeline concluído (parcialmente em contingência)" : "Pipeline concluído",
+        title: anyFallback ? "Análise concluída com ressalvas" : "Análise concluída",
         message: anyFallback
-          ? "Algumas fases foram geradas sem IA. Revise o detalhe em cada fase."
-          : "Todas as 5 fases foram geradas com o motor Gemini.",
+          ? "Algumas fases foram geradas sem o motor de análise e trazem apenas a linha base. Abra cada uma e confira antes de aprovar."
+          : "As cinco fases foram geradas. O relatório consolidado já está disponível.",
       });
       navigate(`/case/${id}/report`);
     } catch (e: any) {
-      pushToast({ tone: "error", title: "Pipeline falhou", message: e?.message });
+      pushToast({
+        tone: "error",
+        title: "Não foi possível concluir a análise",
+        message:
+          e?.message ??
+          "As fases já concluídas foram preservadas. Tente novamente ou execute uma fase por vez para identificar onde parou.",
+      });
     } finally {
       setRunning(false);
     }
@@ -68,13 +74,19 @@ export default function WorkspacePage() {
       await refreshCases();
       navigate(`/case/${copy.id}/overview`);
     } catch (e: any) {
-      pushToast({ tone: "error", title: "Falha ao duplicar", message: e?.message });
+      pushToast({
+        tone: "error",
+        title: "Não foi possível duplicar o processo",
+        message: e?.message ?? "O processo original continua intacto. Tente novamente em instantes.",
+      });
     }
   };
 
   const remove = async () => {
     if (!id) return;
-    const ok = window.confirm("Remover este processo definitivamente?");
+    const ok = window.confirm(
+      "Remover este processo? As análises, a minuta e o histórico de conversa serão apagados junto, sem possibilidade de recuperação.",
+    );
     if (!ok) return;
     try {
       await api.deleteCase(id);
@@ -82,7 +94,11 @@ export default function WorkspacePage() {
       pushToast({ tone: "success", title: "Processo removido" });
       navigate("/dashboard");
     } catch (e: any) {
-      pushToast({ tone: "error", title: "Falha ao remover", message: e?.message });
+      pushToast({
+        tone: "error",
+        title: "Não foi possível remover o processo",
+        message: e?.message ?? "O processo continua no acervo. Tente novamente em instantes.",
+      });
     }
   };
 
@@ -93,12 +109,12 @@ export default function WorkspacePage() {
     <div className="p-8 max-w-6xl mx-auto space-y-8">
       <header className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <p className="ar-kicker">Visão geral do caso</p>
+          <p className="ar-kicker">Visão geral do processo</p>
           <h1 className="text-3xl md:text-4xl font-serif font-black text-slate-900 tracking-tight mt-1">
             {activeCase.plaintiff} × {activeCase.defendant}
           </h1>
           <p className="text-slate-500 mt-1 max-w-2xl">
-            {activeCase.summary ?? "Processo em auditoria probatória pelo Actus Rect."}
+            {activeCase.summary ?? "Processo em análise no DECISIUM. Nenhuma síntese foi informada no cadastro."}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -115,7 +131,7 @@ export default function WorkspacePage() {
             className="ar-btn-gold"
           >
             {running ? <Cpu size={14} className="animate-spin" /> : <PlayCircle size={14} />}
-            {running ? "Rodando pipeline…" : "Rodar pipeline completo"}
+            {running ? "Analisando…" : "Analisar processo por completo"}
           </button>
         </div>
       </header>
@@ -146,7 +162,7 @@ export default function WorkspacePage() {
               <div className="flex items-center justify-between">
                 <span className={`ar-badge ${tone.chip}`}>{meta.subtitle}</span>
                 <span className={`ar-badge ${out?.approved ? "bg-emerald-50 text-emerald-700 border-emerald-200" : out ? "bg-slate-100 text-slate-600 border-slate-200" : "bg-slate-50 text-slate-400 border-slate-200"}`}>
-                  {out?.approved ? "Aprovada" : out ? "Processada" : "Pendente"}
+                  {out?.approved ? "Aprovada" : out ? "Concluída" : "Pendente"}
                 </span>
               </div>
               <h3 className="font-serif font-bold text-lg text-slate-900">{meta.label}</h3>
@@ -163,12 +179,15 @@ export default function WorkspacePage() {
         <div className="ar-surface p-6">
           <header className="flex items-center justify-between mb-4">
             <h3 className="font-bold text-slate-900 flex items-center gap-2">
-              <FolderOpen size={16} /> Acervo documental
+              <FolderOpen size={16} /> Documentos do processo
             </h3>
             <span className="ar-kicker">{files.length} arquivo(s)</span>
           </header>
           {files.length === 0 ? (
-            <p className="text-sm text-slate-500">Nenhum arquivo declarado para este processo.</p>
+            <p className="text-sm text-slate-500">
+              Nenhum documento foi relacionado. A análise ainda roda, mas sem documentos ela não tem como comprovar
+              nada — relacione os arquivos no cadastro do processo.
+            </p>
           ) : (
             <ul className="divide-y divide-slate-100">
               {files.map((f) => (
@@ -188,8 +207,8 @@ export default function WorkspacePage() {
             </h3>
           </header>
           <div className="grid grid-cols-2 gap-2">
-            <Shortcut icon={<FileSearch size={14} />} label="Abrir Fase 1" onClick={() => navigate(phasePath(activeCase.id, 1))} />
-            <Shortcut icon={<ShieldCheck size={14} />} label="Blindagem" onClick={() => navigate(phasePath(activeCase.id, 4))} />
+            <Shortcut icon={<FileSearch size={14} />} label="Análise do processo" onClick={() => navigate(phasePath(activeCase.id, 1))} />
+            <Shortcut icon={<ShieldCheck size={14} />} label="Revisão" onClick={() => navigate(phasePath(activeCase.id, 4))} />
             <Shortcut icon={<MessageSquare size={14} />} label="Copiloto" onClick={() => navigate(`/case/${activeCase.id}/chat`)} />
             <Shortcut icon={<RefreshCcw size={14} />} label="Comparação" onClick={() => navigate(`/case/${activeCase.id}/comparison`)} />
           </div>

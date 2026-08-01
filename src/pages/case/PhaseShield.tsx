@@ -26,11 +26,11 @@ export default function PhaseShieldPage() {
     <>
       <button type="button" onClick={run} disabled={running} className="ar-btn-secondary">
         {running ? <Spinner /> : <PlayCircle size={14} />}
-        {data ? "Reprocessar" : "Blindar minuta"}
+        {data ? "Revisar novamente" : "Revisar minuta"}
       </button>
       {data && (
         <button type="button" onClick={regenerate} disabled={regenerating} className="ar-btn-secondary">
-          {regenerating ? <Spinner /> : <RefreshCcw size={14} />} Regenerar
+          {regenerating ? <Spinner /> : <RefreshCcw size={14} />} Gerar outra versão
         </button>
       )}
       {data && (
@@ -43,7 +43,7 @@ export default function PhaseShieldPage() {
           disabled={approving}
           className="ar-btn-primary"
         >
-          {approving ? <Spinner /> : <CheckCircle2 size={14} />} Aprovar e publicar <ArrowRight size={14} />
+          {approving ? <Spinner /> : <CheckCircle2 size={14} />} Aprovar e exportar <ArrowRight size={14} />
         </button>
       )}
     </>
@@ -56,11 +56,11 @@ export default function PhaseShieldPage() {
       {!data ? (
         <EmptyState
           icon={<ShieldCheck />}
-          title="Blindagem ainda não executada"
-          description="A Fase 4 identifica omissões, contradições, obscuridades e calcula o risco recursal da minuta."
+          title="A minuta ainda não foi revisada"
+          description="Nesta fase o sistema relê a minuta em busca de omissões, contradições e obscuridades e estima o risco de reforma em grau recursal. É a última conferência antes da exportação."
           action={
             <button type="button" onClick={run} disabled={running} className="ar-btn-primary">
-              {running ? <Spinner /> : <PlayCircle size={14} />} Blindar minuta
+              {running ? <Spinner /> : <PlayCircle size={14} />} Revisar minuta
             </button>
           }
         />
@@ -79,7 +79,7 @@ export default function PhaseShieldPage() {
             <div className="ar-surface p-6">
               <header className="flex items-center gap-2 mb-3">
                 <AlertTriangle size={16} className="text-amber-600" />
-                <h3 className="font-bold text-slate-900">Achados técnicos</h3>
+                <h3 className="font-bold text-slate-900">Pontos identificados</h3>
               </header>
               {data.tech?.achados?.length ? (
                 <ul className="space-y-2 text-sm text-slate-700">
@@ -88,7 +88,7 @@ export default function PhaseShieldPage() {
                   ))}
                 </ul>
               ) : (
-                <p className="text-sm text-slate-500">Nenhum achado relevante.</p>
+                <p className="text-sm text-slate-500">A revisão não encontrou omissões nem contradições na minuta.</p>
               )}
             </div>
 
@@ -104,20 +104,20 @@ export default function PhaseShieldPage() {
                   ))}
                 </ul>
               ) : (
-                <p className="text-sm text-slate-500">Minuta pronta para publicação.</p>
+                <p className="text-sm text-slate-500">Nenhum ajuste foi recomendado. A minuta pode seguir para a exportação.</p>
               )}
             </div>
           </div>
 
           <div className="rounded-2xl bg-[#0b1220] text-slate-100 p-6 border border-white/10 shadow-xl">
-            <p className="ar-kicker text-slate-400">Parecer do escudo</p>
+            <p className="ar-kicker text-slate-400">Parecer da revisão</p>
             <p className="text-sm leading-relaxed mt-2 text-slate-200">{data.tech?.observacao}</p>
             <div className="mt-4 pt-4 border-t border-white/10 flex flex-wrap items-center gap-3">
               <span className="ar-badge bg-white/10 text-white border-white/20">
                 Risco: {labelRisk(data.exec?.riskLevel)}
               </span>
               <span className="ar-badge bg-white/10 text-white border-white/20">
-                {data.exec?.canAdvance ? "Pode publicar" : "Ajuste antes de publicar"}
+                {data.exec?.canAdvance ? "Pronta para exportação" : "Requer ajuste antes de exportar"}
               </span>
             </div>
           </div>

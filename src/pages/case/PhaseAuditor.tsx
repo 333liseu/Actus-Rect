@@ -26,11 +26,11 @@ export default function PhaseAuditorPage() {
     <>
       <button type="button" onClick={run} disabled={running || regenerating} className="ar-btn-secondary">
         {running ? <Spinner /> : <PlayCircle size={14} />}
-        {data ? "Reprocessar" : "Executar auditoria"}
+        {data ? "Analisar novamente" : "Analisar processo"}
       </button>
       {data && (
         <button type="button" onClick={regenerate} disabled={regenerating || running} className="ar-btn-secondary">
-          {regenerating ? <Spinner /> : <RefreshCcw size={14} />} Regenerar
+          {regenerating ? <Spinner /> : <RefreshCcw size={14} />} Gerar outra versão
         </button>
       )}
       {data && (
@@ -56,11 +56,11 @@ export default function PhaseAuditorPage() {
       {!data ? (
         <EmptyState
           icon={<Cpu />}
-          title="Auditoria ainda não processada"
-          description="Execute a Fase 1 para obter o mapa de controvérsia, o lastro probatório e os achados iniciais."
+          title="Este processo ainda não foi analisado"
+          description="A análise percorre os documentos relacionados, separa o que está provado do que foi apenas alegado e monta o mapa de controvérsia. Leva alguns instantes e pode ser refeita quantas vezes for preciso."
           action={
             <button type="button" onClick={run} disabled={running} className="ar-btn-primary">
-              {running ? <Spinner /> : <PlayCircle size={14} />} Executar auditoria
+              {running ? <Spinner /> : <PlayCircle size={14} />} Analisar processo
             </button>
           }
         />
@@ -92,7 +92,7 @@ export default function PhaseAuditorPage() {
               </table>
 
               <div className="px-6 py-5 bg-sky-50/40 border-t border-slate-100">
-                <span className="ar-badge bg-sky-100 text-sky-800 border-sky-200">Insight técnico</span>
+                <span className="ar-badge bg-sky-100 text-sky-800 border-sky-200">Leitura técnica</span>
                 <p className="text-sm text-slate-700 mt-3 leading-relaxed">{data.tech?.insight}</p>
               </div>
             </div>
@@ -101,19 +101,19 @@ export default function PhaseAuditorPage() {
               <div className="rounded-2xl bg-[#0b1220] text-slate-100 p-6 border border-white/10 shadow-xl">
                 <header className="flex items-center gap-2 mb-4">
                   <AlertTriangle size={16} className="text-[#d9bf8e]" />
-                  <h3 className="font-bold uppercase tracking-[0.18em] text-sm">Risk Auditor</h3>
+                  <h3 className="font-bold uppercase tracking-[0.18em] text-sm">Pontos críticos</h3>
                 </header>
                 {data.exec?.pendingIssues?.length ? (
                   <ul className="space-y-3 text-sm text-slate-300 leading-relaxed">
                     {data.exec.pendingIssues.map((p: string, i: number) => (
                       <li key={i} className="flex gap-3">
-                        <span className="text-[#d9bf8e] font-mono text-[10px] pt-1">![CRÍTICO]</span>
+                        <span className="text-[#d9bf8e] font-mono text-[10px] pt-1">Crítico</span>
                         <span>{p}</span>
                       </li>
                     ))}
                   </ul>
                 ) : (
-                  <p className="text-sm text-slate-300">Nenhuma pendência crítica detectada.</p>
+                  <p className="text-sm text-slate-300">Nenhuma pendência crítica foi identificada nesta análise.</p>
                 )}
               </div>
 
@@ -122,7 +122,7 @@ export default function PhaseAuditorPage() {
                 <InfoLine label="Classificação" value={data.exec?.classification} />
                 <InfoLine label="Risco" value={labelRisk(data.exec?.riskLevel)} />
                 <InfoLine label="Maturidade" value={labelRisk(data.exec?.maturityLevel)} />
-                <InfoLine label="Higiene" value={data.tech?.higieneProcessual} />
+                <InfoLine label="Regularidade processual" value={data.tech?.higieneProcessual} />
                 <InfoLine label="Próxima ação" value={data.exec?.nextAction} />
               </div>
             </div>
@@ -194,7 +194,7 @@ function FactList({ title, items, tone }: { title: string; items: string[]; tone
     <div className={`ar-surface p-5 border ${toneCls}`}>
       <h4 className="ar-kicker">{title}</h4>
       {items.length === 0 ? (
-        <p className="text-sm text-slate-500 mt-2">Nenhum item registrado.</p>
+        <p className="text-sm text-slate-500 mt-2">Nenhum item nesta categoria.</p>
       ) : (
         <ul className="mt-3 space-y-2 text-sm text-slate-700">
           {items.map((it, i) => (

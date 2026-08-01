@@ -18,11 +18,11 @@ export default function PhaseMatrixPage() {
     <>
       <button type="button" onClick={run} disabled={running} className="ar-btn-secondary">
         {running ? <Spinner /> : <PlayCircle size={14} />}
-        {data ? "Reprocessar" : "Gerar matriz"}
+        {data ? "Definir novamente" : "Definir linha jurídica"}
       </button>
       {data && (
         <button type="button" onClick={regenerate} disabled={regenerating} className="ar-btn-secondary">
-          {regenerating ? <Spinner /> : <RefreshCcw size={14} />} Regenerar
+          {regenerating ? <Spinner /> : <RefreshCcw size={14} />} Gerar outra versão
         </button>
       )}
       {data && (
@@ -48,11 +48,11 @@ export default function PhaseMatrixPage() {
       {!data ? (
         <EmptyState
           icon={<Grid3x3 />}
-          title="Matriz decisória ainda não gerada"
-          description="A Fase 2 consolida preliminares, pontos de mérito e o dispositivo nuclear."
+          title="A linha jurídica ainda não foi definida"
+          description="Nesta fase o sistema parte do que ficou provado na análise e organiza preliminares, pontos de mérito e a proposta de dispositivo. Exige a Fase 1 concluída."
           action={
             <button type="button" onClick={run} disabled={running} className="ar-btn-primary">
-              {running ? <Spinner /> : <PlayCircle size={14} />} Gerar matriz
+              {running ? <Spinner /> : <PlayCircle size={14} />} Definir linha jurídica
             </button>
           }
         />
@@ -76,7 +76,7 @@ export default function PhaseMatrixPage() {
                   ))}
                 </ul>
               ) : (
-                <p className="text-sm text-slate-500 mt-3">Nenhuma preliminar registrada.</p>
+                <p className="text-sm text-slate-500 mt-3">Nenhuma preliminar foi identificada nas peças.</p>
               )}
             </div>
 
@@ -98,14 +98,14 @@ export default function PhaseMatrixPage() {
           </div>
 
           <div className="rounded-2xl bg-[#0b1220] text-slate-100 p-6 border border-white/10 shadow-xl">
-            <p className="ar-kicker text-slate-400">Direção estrutural (dispositivo proposto)</p>
+            <p className="ar-kicker text-slate-400">Dispositivo proposto</p>
             <p className="font-serif italic text-lg leading-relaxed mt-3 text-[#f7f4ee]">"{data.tech?.dispositivo}"</p>
           </div>
 
           <div className="bg-blue-50/50 rounded-2xl border border-blue-100 p-5 flex items-start gap-4">
             <Cpu size={20} className="text-blue-500 mt-0.5 flex-shrink-0" />
             <div>
-              <h5 className="text-xs font-bold text-blue-800 uppercase tracking-widest mb-1">Recomendação IA</h5>
+              <h5 className="text-xs font-bold text-blue-800 uppercase tracking-widest mb-1">Recomendação do sistema</h5>
               <p className="text-sm text-blue-900/80 leading-relaxed">{data.exec?.recommendation}</p>
             </div>
           </div>

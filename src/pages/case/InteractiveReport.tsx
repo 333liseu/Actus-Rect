@@ -49,7 +49,7 @@ export default function InteractiveReportPage() {
   if (!activeCase || activeCase.id !== id) {
     return (
       <div className="p-12">
-        <EmptyState icon={<BookMarked />} title="Carregando relatório" />
+        <EmptyState icon={<BookMarked />} title="Carregando o relatório" />
       </div>
     );
   }
@@ -114,7 +114,7 @@ export default function InteractiveReportPage() {
             onClick={() => navigate(`/case/${activeCase.id}/overview`)}
             className="ar-btn-ghost w-full"
           >
-            Voltar ao workspace
+            Voltar ao processo
           </button>
         </div>
       </aside>
@@ -142,15 +142,15 @@ export default function InteractiveReportPage() {
           {!selected.exec && !selected.tech && !selected.rawText ? (
             <EmptyState
               icon={<FileText />}
-              title="Fase não processada"
-              description="Execute a fase para visualizar os detalhes no relatório."
+              title="Esta fase ainda não foi executada"
+              description="O relatório só mostra o que já foi gerado. Abra a fase e execute-a para que o conteúdo apareça aqui."
               action={
                 <button
                   type="button"
                   onClick={() => navigate(`/case/${activeCase.id}/${selected.meta.routeSegment}`.replace(/\/$/, ""))}
                   className="ar-btn-primary"
                 >
-                  Ir para a fase
+                  Abrir a fase
                 </button>
               }
             />
@@ -225,7 +225,7 @@ function Phase1Body({ exec, tech }: { exec: any; tech: any }) {
         </Block>
       )}
       {tech?.insight && (
-        <Block title="Insight técnico">
+        <Block title="Leitura técnica">
           <p className="text-sm text-slate-700 leading-relaxed">{tech.insight}</p>
         </Block>
       )}
@@ -273,7 +273,7 @@ function Phase2Body({ exec, tech }: { exec: any; tech: any }) {
 }
 
 function Phase3Body({ rawText }: { rawText: string | null }) {
-  if (!rawText) return <p className="text-sm text-slate-500">Minuta ainda não redigida.</p>;
+  if (!rawText) return <p className="text-sm text-slate-500">A minuta ainda não foi redigida.</p>;
   return (
     <div className="ar-paper rounded-2xl p-10 md:p-14">
       <pre className="whitespace-pre-wrap font-serif text-[15px] leading-[1.85] text-slate-900 text-justify">{rawText}</pre>
@@ -285,7 +285,7 @@ function Phase4Body({ exec, tech }: { exec: any; tech: any }) {
   return (
     <div className="space-y-5">
       {tech?.checklist && (
-        <Block title="Checklist">
+        <Block title="Conferência da minuta">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             <Info label="Omissões" value={tech.checklist.omissoes} />
             <Info label="Contradições" value={tech.checklist.contradicoes} />
@@ -295,7 +295,7 @@ function Phase4Body({ exec, tech }: { exec: any; tech: any }) {
         </Block>
       )}
       {tech?.achados?.length > 0 && (
-        <Block title="Achados">
+        <Block title="Pontos identificados">
           <ul className="list-disc pl-5 text-sm text-slate-700 space-y-1">
             {tech.achados.map((a: string, i: number) => (
               <li key={i}>{a}</li>
